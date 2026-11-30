@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+.bun-cache/
+
+# Build output
+client/dist/
+server/dist/
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# TypeScript incremental build info
+.tsbuildinfo*
+**/.tsbuildinfo*
+
+# macOS / editors
+.DS_Store

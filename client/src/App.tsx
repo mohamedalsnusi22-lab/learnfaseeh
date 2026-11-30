@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SafeAreaTopScrim } from "@hatch/space-sdk/client";
+import { SafeAreaTopScrim } from "./SafeAreaTopScrim";
 import { api, type ApiResponse } from "./api";
 import { ALL_LANGUAGES, STAGES, type Language, type Stage } from "./data";
 import { getLessonContent, vocabPool, phrasePool, grammarExplain } from "./lesson";
@@ -16,7 +16,7 @@ type View =
   | { kind: "legal"; page: LegalPage }
   | { kind: "publish" };
 
-const SITE_PLACEHOLDER = "https://faseeh.example";
+const SITE_PLACEHOLDER = "https://learnfaseeh.vercel.app";
 function normalizeDomain(input: string): string {
   const t = input.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   return t ? `https://${t}` : SITE_PLACEHOLDER;
@@ -51,7 +51,7 @@ function buildEnvExample(base: string): string {
   return `# فصيح — انسخ إلى .env.local ولا ترفع القيم الحقيقية إلى GitHub\nVITE_SITE_URL=${base}\nNEXT_PUBLIC_SITE_URL=${base}\nNEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_ANON_KEY=\nSUPABASE_SERVICE_ROLE_KEY=\nDATABASE_URL=\nNEXTAUTH_URL=${base}\nNEXTAUTH_SECRET=\nNEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=\n`;
 }
 function buildReadme(base: string): string {
-  return `# فصيح — دليل النشر على Vercel و Google\n\nالدومين الحالي: ${base} (استبدله بالدومين النهائي)\n\n## خطوات النشر\n1. أنشئ مستودع GitHub وارفع المشروع (git push).\n2. Vercel > Add New > Project > Import المستودع > Deploy (Build: bun run build — Output: client/dist).\n3. Vercel > Settings > Domains: أضف دومينك واتبع DNS.\n4. استبدل faseeh.example بالدومين الحقيقي في index.html و robots.txt و sitemap.xml — شاشة الجاهزية للنشر في فصيح تولّدها لك.\n5. قاعدة خارجية + تسجيل دخول: Supabase أو Vercel Postgres (انظر .env.example) — نسخة Muse وحدها لا تكفي على Vercel.\n6. Google Search Console: أضف الدومين، تحقق من الملكية، أرسل sitemap.xml.\n\n## أمان\nلا تشارك كلمة مرور أو كود تحقق مع أي شخص أو أداة. الربط يتم من صفحات Vercel/GitHub الرسمية وأنت مسجّل بنفسك.\n`;
+  return `# فصيح — دليل النشر على Vercel و Google\n\nالدومين الحالي: ${base} (استبدله بالدومين النهائي)\n\n## خطوات النشر\n1. أنشئ مستودع GitHub وارفع المشروع (git push).\n2. Vercel > Add New > Project > Import المستودع > Deploy (Build: bun run build — Output: client/dist).\n3. Vercel > Settings > Domains: أضف دومينك واتبع DNS.\n4. استبدل learnfaseeh.vercel.app بالدومين الحقيقي لو اشتريت دومين، في index.html و robots.txt و sitemap.xml — شاشة الجاهزية للنشر في فصيح تولّدها لك.\n5. حفظ التقدّم: هذه النسخة تحفظ التقدّم في متصفح المتعلم نفسه (localStorage) — بلا سيرفر وبلا تسجيل دخول. لو أردت مزامنة بين الأجهزة + تسجيل دخول: Supabase أو Vercel Postgres (انظر .env.example) مع Auth (Email/Google).\n6. Google Search Console: أضف الدومين، تحقق من الملكية، أرسل sitemap.xml.\n\n## أمان\nلا تشارك كلمة مرور أو كود تحقق مع أي شخص أو أداة. الربط يتم من صفحات Vercel/GitHub الرسمية وأنت مسجّل بنفسك.\n`;
 }
 
 /* ------------------------------ محرك النطق ------------------------------
@@ -70,6 +70,7 @@ const audioListeners = new Set<AudioListener>();
 let audioStatus: AudioStatus = "idle";
 
 function setAudioStatus(s: AudioStatus) {
+  if (audioStatus === s) return;
   audioStatus = s;
   audioListeners.forEach((fn) => fn(s));
 }
