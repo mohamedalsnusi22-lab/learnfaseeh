@@ -5,6 +5,7 @@ import { LANGUAGES_4 } from "./data4";
 import { LANGUAGES_5 } from "./data5";
 import { EXTRA_VOCAB } from "./data6";
 import { MORE_VOCAB } from "./data7";
+import { FULL_VOCAB } from "./data8";
 
 export interface AlphaChar {
   char: string;
@@ -398,4 +399,14 @@ for (const lang of ALL_LANGUAGES) {
   if (!more) continue;
   const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
   lang.vocab = [...lang.vocab, ...more.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
+}
+
+// دمج بنك المفردات الحقيقي الثالث (٤٠ كلمة أساسية أخرى لكل لغة من data8: طعام وملابس ومهن
+// وأفعال يومية وصفات) بعد كلمات data7، بلا تكرار — بهذا يكتمل بنك كل لغة، ويوزّعه محرّك
+// الدروس في lesson.ts على كامل المسار من A1 حتى C2 فتظهر كلمات جديدة في كل المستويات.
+for (const lang of ALL_LANGUAGES) {
+  const full = FULL_VOCAB[lang.id];
+  if (!full) continue;
+  const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
+  lang.vocab = [...lang.vocab, ...full.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
 }
