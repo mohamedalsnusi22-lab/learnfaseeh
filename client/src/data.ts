@@ -6,6 +6,7 @@ import { LANGUAGES_5 } from "./data5";
 import { EXTRA_VOCAB } from "./data6";
 import { MORE_VOCAB } from "./data7";
 import { FULL_VOCAB } from "./data8";
+import { WIDE_VOCAB } from "./data9";
 
 export interface AlphaChar {
   char: string;
@@ -409,4 +410,14 @@ for (const lang of ALL_LANGUAGES) {
   if (!full) continue;
   const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
   lang.vocab = [...lang.vocab, ...full.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
+}
+
+// دمج بنك المفردات الحقيقي الرابع (٦٠ كلمة أساسية أخرى لكل لغة من data9: مطبخ وعائلة موسّعة
+// وألوان وأعداد أكبر وزمن وأفعال وصفات جديدة) بعد كلمات data8، بلا تكرار — فيكبر بنك كل لغة
+// إلى نحو ١٧٠–٢١٥ كلمة حقيقية، ويوزّعها محرّك الدروس على كامل المسار حتى أواخر C2.
+for (const lang of ALL_LANGUAGES) {
+  const wide = WIDE_VOCAB[lang.id];
+  if (!wide) continue;
+  const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
+  lang.vocab = [...lang.vocab, ...wide.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
 }
