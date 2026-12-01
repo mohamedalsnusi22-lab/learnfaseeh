@@ -4,6 +4,7 @@ import { LANGUAGES_3 } from "./data3";
 import { LANGUAGES_4 } from "./data4";
 import { LANGUAGES_5 } from "./data5";
 import { EXTRA_VOCAB } from "./data6";
+import { MORE_VOCAB } from "./data7";
 
 export interface AlphaChar {
   char: string;
@@ -387,4 +388,14 @@ for (const lang of ALL_LANGUAGES) {
   if (!extra) continue;
   const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
   lang.vocab = [...lang.vocab, ...extra.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
+}
+
+// دمج بنك المفردات الحقيقي الثاني (٣٠ كلمة أساسية أخرى لكل لغة من data7: جسم الإنسان والبيت
+// والمواصلات والطبيعة) بعد كلمات data6، بلا تكرار — الترتيب هنا هو ترتيب تقديم الكلمات
+// في المسار التسلسلي الذي يبنيه محرّك الدروس في lesson.ts.
+for (const lang of ALL_LANGUAGES) {
+  const more = MORE_VOCAB[lang.id];
+  if (!more) continue;
+  const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
+  lang.vocab = [...lang.vocab, ...more.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
 }

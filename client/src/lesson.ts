@@ -1,41 +1,16 @@
-// محرّك محتوى الدروس الفريدة: لكل درس من الدروس الـ٥٦٠٠٠ مجموعة مفردات وعبارات وقواعد
-// مختلفة عن غيره، تُختار بذرة حتمية من (اللغة، المستوى، رقم الدرس) من بنوك اللغة الكاملة:
-// المفردات الأساسية + بنك المفردات الموسّع (data6) + كلمات أمثلة الأبجدية الحقيقية،
-// والعبارات الأساسية + عبارات مولّدة بتركيب كلمات البنك في جمل قصيرة صحيحة التركيب الأساسي.
-import type { Language, Phrase, Stage, VocabWord } from "./data";
+// محرّك منهج الدروس الحقيقية المتسلسلة: كل لغة مسار واحد من ٧٠٠ درس (٧ مستويات × ١٠٠)،
+// وكل عنصر في بنوك اللغة يُقدَّم مرة واحدة فقط في موضعه المحدد من المسار، بترتيب تربوي ثابت:
+// - المفردات: بنك اللغة مرتّب (الأساسية ← بنك data6 ← بنك data7 ← كلمات أمثلة الأبجدية)،
+//   وتُقدَّم كلماته تدريجيًا عبر دروس A1 حتى منتصف B1؛ درس اليوم يعرض كلماته الجديدة
+//   (التي لم تظهر في أي درس سابق) أولًا، ثم مراجعة متباعدة من الكلمات المقدَّمة سابقًا فقط.
+// - العبارات: تُقدَّم بالترتيب عبر التأسيس وA1، وحوار الدرس ونص قراءته مكوّنان من العبارات
+//   المقدَّمة حتى هذا الدرس فقط وبالترتيب نفسه، فيطول الحوار ويتغيّر كلما تقدّم المتعلم.
+// - القواعد: نقاط المستوى الثمانون مرتّبة منهجيًا (كل قاعدة أساسية ثم توسّعاتها التسع)،
+//   وكل درس يعلّم النقطة التالية في التسلسل بعمق، ويراجع النقاط السابقة لها.
+// - حروف التأسيس: تُعرض بالترتيب الأبجدي عبر الدروس، لا من نقطة عشوائية.
+import { STAGES, type Language, type Phrase, type Stage, type VocabWord } from "./data";
 
-function hashSeed(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffled<T>(arr: readonly T[], rand: () => number): T[] {
-  const out = [...arr];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    const tmp = out[i]!;
-    out[i] = out[j]!;
-    out[j] = tmp;
-  }
-  return out;
-}
-
-/** بنك مفردات اللغة الكامل: الأساسية + الموسّعة + كلمات أمثلة الأبجدية (بلا تكرار). */
+/** بنك مفردات اللغة الكامل بترتيب التقديم التربوي: الأساسية + الموسّعة + كلمات أمثلة الأبجدية (بلا تكرار). */
 export function vocabPool(lang: Language): VocabWord[] {
   const seen = new Set<string>();
   const pool: VocabWord[] = [];
@@ -52,7 +27,7 @@ export function vocabPool(lang: Language): VocabWord[] {
   return pool;
 }
 
-/** بنك عبارات اللغة الكامل: الأساسية + جمل قصيرة مركّبة من كلمات البنك نفسه. */
+/** بنك عبارات اللغة الكامل بترتيب التقديم: الأساسية أولًا ثم الجمل المركّبة منها. */
 export function phrasePool(lang: Language): Phrase[] {
   const out: Phrase[] = [...lang.phrases];
   // جمل مركّبة من عبارات اللغة الموثّقة: نربط عبارتين قصيرتين في جملة حوارية واحدة أطول
@@ -68,27 +43,140 @@ export function phrasePool(lang: Language): Phrase[] {
   return out;
 }
 
-export interface LessonContent {
-  vocab: VocabWord[];
-  phrases: Phrase[];
-  grammar: string[];
-  alphaChunk: Language["alphabet"];
+const LESSONS_PER_STAGE = 100;
+
+/** موضع الدرس في المسار الكامل للغة: من ٠ (أول درس تأسيس) إلى ٦٩٩ (آخر درس C2). */
+function globalPosition(stage: Stage, lessonIndex: number): number {
+  const si = Math.max(0, STAGES.findIndex((s) => s.id === stage.id));
+  return si * LESSONS_PER_STAGE + lessonIndex;
 }
 
-/** المحتوى الفريد لدرس واحد: يختلف من درس لآخر داخل اللغة والمستوى نفسيهما. */
+/** الدرس العالمي الذي تُقدَّم فيه الكلمة رقم j من البنك: يبدأ التقديم مع A1 (الدرس ١٠٠)
+ *  وينتهي عند منتصف B1 (الدرس ٤٠٠) — قبلها تأسيس حروف، وبعدها تطبيق وترسيخ.
+ *  منحنى التقديم أسرع في البداية (كلمات أكثر في دروس A1 الأولى) ثم يتباطأ. */
+function vocabIntroAt(j: number, total: number): number {
+  if (total <= 0) return Number.POSITIVE_INFINITY;
+  return 100 + Math.floor(300 * Math.pow(j / total, 2.2));
+}
+
+/** الدرس العالمي الذي تُقدَّم فيه العبارة رقم j: أول ثلاث عبارات من أول درس،
+ *  ثم تُقدَّم البقية تدريجيًا عبر التأسيس وA1 حتى الدرس ١٦٠ تقريبًا. */
+function phraseIntroAt(j: number, total: number): number {
+  if (total <= 0) return Number.POSITIVE_INFINITY;
+  if (j < 3) return 0;
+  return Math.floor(((j - 2) * 160) / Math.max(1, total - 2));
+}
+
+/** تسلسل تدريس قواعد المستوى: القاعدة الأساسية ثم توسّعاتها التسع، ثم التي بعدها — ٨٠ نقطة بترتيب منهجي. */
+const grammarSeqCache = new Map<string, string[]>();
+function grammarSequence(stage: Stage): string[] {
+  const cached = grammarSeqCache.get(stage.id);
+  if (cached) return cached;
+  const g = stage.grammar;
+  const base = g.slice(0, 8);
+  const seq: string[] = [];
+  base.forEach((rule, r) => {
+    seq.push(rule);
+    for (let k = 0; k < 9; k++) {
+      const exp = g[8 + r * 9 + k];
+      if (exp) seq.push(exp);
+    }
+  });
+  // أي نقاط إضافية خارج البنية المتوقعة تُلحق بنهاية التسلسل كما هي
+  if (seq.length < g.length) {
+    for (const item of g) if (!seq.includes(item)) seq.push(item);
+  }
+  grammarSeqCache.set(stage.id, seq);
+  return seq;
+}
+
+export interface LessonContent {
+  /** مفردات الدرس: الكلمات الجديدة أولًا، ثم كلمات المراجعة المتباعدة. */
+  vocab: VocabWord[];
+  /** كلمات تُقدَّم في هذا الدرس لأول مرة في المسار كله. */
+  newVocab: VocabWord[];
+  /** كلمات قُدّمت في دروس سابقة ويعيدها هذا الدرس للترسيخ. */
+  reviewVocab: VocabWord[];
+  /** عبارات الدرس بالترتيب الذي قُدّمت به: أحدث ست عبارات وصل إليها المتعلم حتى الآن. */
+  phrases: Phrase[];
+  /** عبارات تُقدَّم في هذا الدرس لأول مرة. */
+  newPhrases: Phrase[];
+  /** بطاقات القواعد: نقطة الدرس (جديدة أو إتقان) أولًا، ثم نقاط مراجعة سابقة. */
+  grammar: string[];
+  /** هل نقطة قواعد هذا الدرس تُدرَّس لأول مرة (المرور الأول) أم مرور إتقان ثانٍ؟ */
+  grammarIsNew: boolean;
+  alphaChunk: Language["alphabet"];
+  /** عدد الكلمات التي يكون المتعلم قد تعلّمها بنهاية هذا الدرس من أصل بنك اللغة. */
+  learnedVocabCount: number;
+  totalVocab: number;
+  learnedPhraseCount: number;
+  totalPhrases: number;
+}
+
+/** محتوى درس حقيقي واحد ضمن مسار متسلسل: مادة جديدة محددة لهذا الدرس بالذات
+ *  (كلمات وعبارات ونقطة قواعد لم تُدرَّس من قبل) + مراجعة متباعدة مما سبقه فقط. */
 export function getLessonContent(lang: Language, stage: Stage, lessonIndex: number): LessonContent {
-  const rand = rng(hashSeed(`${lang.id}|${stage.id}|${lessonIndex}`));
+  const G = globalPosition(stage, lessonIndex);
   const vp = vocabPool(lang);
   const pp = phrasePool(lang);
-  const vocab = shuffled(vp, rand).slice(0, Math.min(12, vp.length));
-  const phrases = shuffled(pp, rand).slice(0, Math.min(6, pp.length));
-  const grammar = shuffled(stage.grammar, rand).slice(0, Math.min(10, stage.grammar.length));
-  const alphaStart = vp.length ? Math.floor(rand() * Math.max(1, lang.alphabet.length)) : 0;
+
+  // ---- المفردات: جديدة في هذا الدرس + مراجعة مما قُدّم قبله فقط ----
+  const newVocab = vp.filter((_, j) => vocabIntroAt(j, vp.length) === G);
+  const introduced = vp.filter((_, j) => vocabIntroAt(j, vp.length) <= G);
+  const newSet = new Set(newVocab.map((w) => w.word));
+  const reviewable = introduced.filter((w) => !newSet.has(w.word));
+  // مراجعة متباعدة: نافذة دوّارة من الكلمات المقدَّمة سابقًا تتقدّم مع كل درس
+  const reviewVocab: VocabWord[] = [];
+  if (reviewable.length > 0) {
+    const start = (G * 5) % reviewable.length;
+    const take = Math.min(12 - newVocab.length, reviewable.length);
+    for (let k = 0; k < take; k++) reviewVocab.push(reviewable[(start + k) % reviewable.length]!);
+  }
+  const vocab = [...newVocab, ...reviewVocab];
+
+  // ---- العبارات: المقدَّمة حتى الآن بترتيب تقديمها، أحدث ستّ منها لهذا الدرس ----
+  const newPhrases = pp.filter((_, j) => phraseIntroAt(j, pp.length) === G);
+  const introducedPhrases = pp.filter((_, j) => phraseIntroAt(j, pp.length) <= G);
+  const phrases = introducedPhrases.slice(-6);
+
+  // ---- القواعد: نقطة الدرس هي التالية في تسلسل المستوى، والمراجعة مما قبلها ----
+  const seq = grammarSequence(stage);
+  const primaryIdx = seq.length > 0 ? lessonIndex % seq.length : 0;
+  const grammarIsNew = lessonIndex < seq.length;
+  const grammar: string[] = [];
+  if (seq.length > 0) {
+    grammar.push(seq[primaryIdx]!);
+    for (let k = 1; k <= 9; k++) {
+      const prev = primaryIdx - k;
+      if (prev < 0) break;
+      grammar.push(seq[prev]!);
+    }
+  }
+
+  // ---- حروف التأسيس: شريحة متتابعة بالترتيب الأبجدي تتقدّم عبر الدروس ----
+  const alpha = lang.alphabet;
   const alphaChunk =
-    lang.alphabet.length === 0
+    alpha.length === 0
       ? []
-      : [0, 1, 2, 3].map((k) => lang.alphabet[(alphaStart + k) % lang.alphabet.length]!);
-  return { vocab, phrases, grammar, alphaChunk };
+      : [0, 1, 2, 3].map((k) => {
+          const start = Math.min(Math.floor((lessonIndex * alpha.length) / LESSONS_PER_STAGE), alpha.length - 1);
+          return alpha[Math.min(start + k, alpha.length - 1)]!;
+        });
+
+  return {
+    vocab,
+    newVocab,
+    reviewVocab,
+    phrases,
+    newPhrases,
+    grammar,
+    grammarIsNew,
+    alphaChunk,
+    learnedVocabCount: introduced.length,
+    totalVocab: vp.length,
+    learnedPhraseCount: introducedPhrases.length,
+    totalPhrases: pp.length,
+  };
 }
 
 // شرح حقيقي مكتوب لكل قاعدة أساسية من قواعد المستويات السبعة (٥٦ قاعدة)،

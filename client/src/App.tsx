@@ -16,7 +16,7 @@ type View =
   | { kind: "legal"; page: LegalPage }
   | { kind: "publish" };
 
-const SITE_PLACEHOLDER = "https://learnfaseeh.vercel.app";
+const SITE_PLACEHOLDER = "https://faseeh.example";
 function normalizeDomain(input: string): string {
   const t = input.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   return t ? `https://${t}` : SITE_PLACEHOLDER;
@@ -51,7 +51,7 @@ function buildEnvExample(base: string): string {
   return `# فصيح — انسخ إلى .env.local ولا ترفع القيم الحقيقية إلى GitHub\nVITE_SITE_URL=${base}\nNEXT_PUBLIC_SITE_URL=${base}\nNEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_ANON_KEY=\nSUPABASE_SERVICE_ROLE_KEY=\nDATABASE_URL=\nNEXTAUTH_URL=${base}\nNEXTAUTH_SECRET=\nNEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=\n`;
 }
 function buildReadme(base: string): string {
-  return `# فصيح — دليل النشر على Vercel و Google\n\nالدومين الحالي: ${base} (استبدله بالدومين النهائي)\n\n## خطوات النشر\n1. أنشئ مستودع GitHub وارفع المشروع (git push).\n2. Vercel > Add New > Project > Import المستودع > Deploy (Build: bun run build — Output: client/dist).\n3. Vercel > Settings > Domains: أضف دومينك واتبع DNS.\n4. استبدل learnfaseeh.vercel.app بالدومين الحقيقي لو اشتريت دومين، في index.html و robots.txt و sitemap.xml — شاشة الجاهزية للنشر في فصيح تولّدها لك.\n5. حفظ التقدّم: هذه النسخة تحفظ التقدّم في متصفح المتعلم نفسه (localStorage) — بلا سيرفر وبلا تسجيل دخول. لو أردت مزامنة بين الأجهزة + تسجيل دخول: Supabase أو Vercel Postgres (انظر .env.example) مع Auth (Email/Google).\n6. Google Search Console: أضف الدومين، تحقق من الملكية، أرسل sitemap.xml.\n\n## أمان\nلا تشارك كلمة مرور أو كود تحقق مع أي شخص أو أداة. الربط يتم من صفحات Vercel/GitHub الرسمية وأنت مسجّل بنفسك.\n`;
+  return `# فصيح — دليل النشر على Vercel و Google\n\nالدومين الحالي: ${base} (استبدله بالدومين النهائي)\n\n## خطوات النشر\n1. أنشئ مستودع GitHub وارفع المشروع (git push).\n2. Vercel > Add New > Project > Import المستودع > Deploy (Build: bun run build — Output: client/dist).\n3. Vercel > Settings > Domains: أضف دومينك واتبع DNS.\n4. استبدل faseeh.example بالدومين الحقيقي في index.html و robots.txt و sitemap.xml — شاشة الجاهزية للنشر في فصيح تولّدها لك.\n5. قاعدة خارجية + تسجيل دخول: Supabase أو Vercel Postgres (انظر .env.example) — نسخة Muse وحدها لا تكفي على Vercel.\n6. Google Search Console: أضف الدومين، تحقق من الملكية، أرسل sitemap.xml.\n\n## أمان\nلا تشارك كلمة مرور أو كود تحقق مع أي شخص أو أداة. الربط يتم من صفحات Vercel/GitHub الرسمية وأنت مسجّل بنفسك.\n`;
 }
 
 /* ------------------------------ محرك النطق ------------------------------
@@ -67,11 +67,7 @@ function buildReadme(base: string): string {
 type AudioStatus = "idle" | "speaking" | "unavailable";
 type AudioListener = (s: AudioStatus) => void;
 const audioListeners = new Set<AudioListener>();
-let audioStatus: AudioStatus = "idle";
-
 function setAudioStatus(s: AudioStatus) {
-  if (audioStatus === s) return;
-  audioStatus = s;
   audioListeners.forEach((fn) => fn(s));
 }
 
@@ -650,7 +646,7 @@ function HomeView(props: {
   const started = ALL_LANGUAGES.filter((l) => langProgress(state.progress, l.id) > 0);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-28">
+    <main className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl pb-28">
       {/* الترويسة والشعار */}
       <header className="pt-6 pb-2 text-center">
         <div className="flex justify-center">
@@ -763,7 +759,7 @@ function HomeView(props: {
           {tab === "mine" ? "لم تبدأ أي لغة بعد — اختر لغتك الأولى من الرئيسية وابدأ أول درس." : "لا توجد لغة مطابقة لبحثك."}
         </p>
       ) : (
-        <section aria-label="قائمة اللغات" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <section aria-label="قائمة اللغات" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {list.map((l) => {
             const done = langProgress(state.progress, l.id);
             const fav = state.favorites.includes(l.id);
@@ -832,7 +828,7 @@ function ProgressView(props: { state: State; xp: number; streak: number; onOpen:
   const { state, xp, streak } = props;
   const totalPossible = ALL_LANGUAGES.length * TOTAL_PER_LANG;
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-28 pt-6">
+    <main className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl pb-28 pt-6">
       <h2 className="text-2xl font-black">تقدّمي</h2>
       <section aria-label="ملخص التقدم" className="mt-4 grid grid-cols-3 gap-2">
         {[
@@ -923,7 +919,7 @@ function LanguageView(props: {
   const pickedChar = picked != null ? lang.alphabet[picked] : undefined;
 
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16">
+    <main className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl pb-16">
       <div className="sticky top-0 z-30 -mx-4 bg-[var(--bg)] px-4 pb-2 pt-safe">
         <button type="button" aria-label="العودة إلى قائمة اللغات" onClick={props.onBack} className="mt-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-bold">
           → كل اللغات
@@ -995,7 +991,7 @@ function LanguageView(props: {
         <h3 className="text-xl font-black">{lang.alphabetTitle}</h3>
         <p className="mt-1 text-sm leading-6 text-[var(--dim)]">{lang.alphabetNote}</p>
         <p className="mt-1 text-sm font-bold text-[var(--accent)]">اضغط أي حرف لسماع نطقه ورؤية مثاله.</p>
-        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6" dir={lang.rtl ? "rtl" : "ltr"}>
+        <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8" dir={lang.rtl ? "rtl" : "ltr"}>
           {lang.alphabet.map((c, i) => (
             <button
               key={`${c.char}-${i}`}
@@ -1143,12 +1139,14 @@ function LessonView(props: {
   const focus = FOCUS[focusIdx] ?? FOCUS[0]!;
 
   const isFoundation = stage.id === "foundation";
-  // محتوى فريد لهذا الدرس بالذات: مفردات وعبارات وقواعد وحروف مختارة بذرة حتمية
-  // من بنوك اللغة الكاملة، فلا يتطابق درسان في مفرداتهما أو عباراتهما أو قواعدهما.
+  // محتوى الدرس من المنهج المتسلسل: كلمات وعبارات ونقطة قواعد تُقدَّم في هذا الدرس
+  // لأول مرة في المسار، مع مراجعة متباعدة لما قُدّم في الدروس السابقة فقط.
   const content = useMemo(() => getLessonContent(lang, stage, lessonIndex), [lang, stage, lessonIndex]);
   const chunk = content.alphaChunk;
   const vocabSet = content.vocab;
   const lessonPhrases = content.phrases;
+  const newVocabWords = useMemo(() => new Set(content.newVocab.map((w) => w.word)), [content]);
+  const newPhraseTexts = useMemo(() => new Set(content.newPhrases.map((p) => p.text)), [content]);
 
   const [slow, setSlow] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
@@ -1179,7 +1177,7 @@ function LessonView(props: {
   const allAnswered = quiz.every((_, qi) => answers[qi] != null);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16">
+    <main className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl pb-16">
       <div className="sticky top-0 z-30 -mx-4 bg-[var(--bg)] px-4 pb-2 pt-safe">
         <button type="button" aria-label={`العودة إلى صفحة ${lang.nameAr}`} onClick={props.onBack} className="mt-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-bold">
           → {lang.flag} {lang.nameAr}
@@ -1200,9 +1198,13 @@ function LessonView(props: {
         <p className="mt-1 text-sm leading-6">{focus.desc}</p>
         <ul className="mt-2 grid gap-1 text-sm leading-6 sm:grid-cols-2">
           {[
-            `أتقن ${vocabSet.length} كلمة من مفردات ${lang.nameAr} نطقًا ومعنى`,
+            isFoundation
+              ? "تعرّف على حروف هذا الدرس بالترتيب الأبجدي ونطقها الصحيح ومثال كل حرف"
+              : content.newVocab.length > 0
+                ? `تعلّم ${content.newVocab.length} كلمات جديدة تُقدَّم لأول مرة في هذا الدرس: ${content.newVocab.map((w) => w.ar).join("، ")}`
+                : `رسّخ مفرداتك بالتطبيق: تعلّمت حتى الآن ${content.learnedVocabCount} من ${content.totalVocab} كلمة في بنك ${lang.nameAr}`,
             `استخدم عبارات «${theme.split(":").pop()?.trim()}» في مواقف حقيقية`,
-            "طبّق ١٠ نقاط قواعد ببطاقات شرح مفصّلة وأمثلة محلّلة",
+            `${content.grammarIsNew ? "تعلّم نقطة القواعد الجديدة في تسلسل المستوى" : "أتقن بعمق نقطة القواعد"}: «${grammarCards[0] ?? ""}»${grammarCards.length > 1 ? ` — وراجع ${grammarCards.length - 1} نقاط سابقة لها` : ""}`,
             "استمع وأعد النطق بتقنية الظلّ الصوتي حتى الطلاقة",
             "أكمل تدريبات الفراغات وترتيب الكلمات والإملاء والترجمة",
             "اقرأ نص القراءة وأجب عن أسئلة الفهم والاستنتاج",
@@ -1243,7 +1245,7 @@ function LessonView(props: {
       {isFoundation ? (
         <section aria-label="حروف هذا الدرس" className="mt-6">
           <h3 className="text-lg font-black">حروف هذا الدرس — اضغط الحرف لسماعه</h3>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3" dir={lang.rtl ? "rtl" : "ltr"}>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4" dir={lang.rtl ? "rtl" : "ltr"}>
             {chunk.map((c, i) => (
               <button
                 key={`${c.char}-${i}`}
@@ -1267,9 +1269,18 @@ function LessonView(props: {
       ) : (
         <section aria-label="بطاقات المفردات" className="mt-6">
           <h3 className="text-lg font-black">مفردات الدرس — اضغط البطاقة لقلبها</h3>
+          <p className="mt-1 text-sm leading-6 text-[var(--dim)]">
+            {content.newVocab.length > 0
+              ? "البطاقات المعلّمة بـ«جديدة» تُقدَّم في هذا الدرس لأول مرة في مسارك كله، وبقية البطاقات مراجعة متباعدة لكلمات تعلّمتها في دروس سابقة. "
+              : "لا كلمات جديدة في هذا الدرس — إنه درس تطبيق وترسيخ: كل البطاقات مراجعة متباعدة لكلمات تعلّمتها من قبل. "}
+            تعلّمت حتى هذا الدرس {content.learnedVocabCount} من {content.totalVocab} كلمة في بنك {lang.nameAr}؛ كل كلمة تُقدَّم مرة واحدة في موضعها من المسار ثم تُراجَع بانتظام.
+          </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {vocabSet.map((w, i) => (
               <div key={`${w.word}-${i}`} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
+                <span className={`mb-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-black ${newVocabWords.has(w.word) ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)] text-[var(--dim)]"}`}>
+                  {newVocabWords.has(w.word) ? "جديدة" : "مراجعة"}
+                </span>
                 <button
                   type="button"
                   aria-label={`بطاقة كلمة ${w.word} — ${flipped === i ? `المعنى: ${w.ar}` : "اضغط لإظهار المعنى"}`}
@@ -1301,13 +1312,14 @@ function LessonView(props: {
 
       <section aria-label="عبارات مفيدة" className="mt-6">
         <h3 className="text-lg font-black">عبارات تستعملها فعلًا</h3>
+        <p className="mt-1 text-sm leading-6 text-[var(--dim)]">هذه أحدث عبارات وصلت إليها في مسارك حتى هذا الدرس، بالترتيب الذي تعلّمتها به — المعلّمة بـ«جديدة» تُقدَّم اليوم لأول مرة. تعلّمت حتى الآن {content.learnedPhraseCount} من {content.totalPhrases} عبارة.</p>
         <div className="mt-2 space-y-2">
           {lessonPhrases.map((ph, i) => (
             <div key={i} className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
               <div className="min-w-0 flex-1">
                 <div className="font-script text-lg font-bold leading-7" dir={lang.rtl ? "rtl" : "ltr"}>{ph.text}</div>
                 <div className="text-xs font-bold text-[var(--dim)]">{ph.translit}</div>
-                <div className="text-sm">{ph.ar}</div>
+                <div className="text-sm">{ph.ar}{newPhraseTexts.has(ph.text) && <span className="mr-2 inline-block rounded-full bg-[var(--accent)] px-2 py-0.5 text-[11px] font-black text-white">جديدة</span>}</div>
               </div>
               <button
                 type="button"
@@ -1323,12 +1335,12 @@ function LessonView(props: {
       </section>
 
       <section aria-label="قواعد هذا الدرس بالتفصيل" className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h3 className="text-lg font-black">قواعد {stage.label} بالتفصيل — ١٠ بطاقات شرح كاملة</h3>
-        <p className="mt-1 text-sm leading-6 text-[var(--dim)]">مستوى {stage.label} فيه الآن ٨٠ نقطة قواعد؛ يدرّبك هذا الدرس بعمق على ١٠ منها. هدف مفردات المستوى: {stage.vocabTarget}.</p>
+        <h3 className="text-lg font-black">قواعد {stage.label} بالتفصيل — نقطة جديدة ثم مراجعة</h3>
+        <p className="mt-1 text-sm leading-6 text-[var(--dim)]">نقاط قواعد {stage.label} الثمانون مرتّبة في تسلسل منهجي ثابت: كل درس يعلّم النقطة التالية في التسلسل بعمق (البطاقة الأولى)، ثم يراجع النقاط التي قبلها. هدف مفردات المستوى: {stage.vocabTarget}.</p>
         <div className="mt-3 space-y-3">
           {grammarCards.map((g, gi) => {
             const example = lessonPhrases[gi % lessonPhrases.length]!;
-            const vocabEx = vocabSet[gi % vocabSet.length]!;
+            const vocabEx = vocabSet.length > 0 ? vocabSet[gi % vocabSet.length] : undefined;
             const kind = g.includes(" — ") ? g.split(" — ")[1]! : "قاعدة أساسية";
             const guide =
               kind === "قاعدة أساسية"
@@ -1336,7 +1348,7 @@ function LessonView(props: {
                 : kind.includes("شرح مفصّل")
                   ? "شرح من الصفر: اقرأ اسم القاعدة، ثم فكّك المثال التطبيقي كلمة كلمة وحدّد موضع القاعدة فيه، وقارن ترتيب الكلمات بترتيبها في العربية، ثم لخّص القاعدة في سطر واحد من عندك."
                   : kind.includes("تكوين جمل")
-                    ? `تدريب تكوين: كوّن ٥ جمل صحيحة بهذه القاعدة مستخدمًا كلمات هذا الدرس (ابدأ بـ«${vocabEx.word}»)، واقرأ كل جملة بصوت عالٍ مرتين قبل كتابة التي بعدها.`
+                    ? `تدريب تكوين: كوّن ٥ جمل صحيحة بهذه القاعدة مستخدمًا كلمات هذا الدرس${vocabEx ? ` (ابدأ بـ«${vocabEx.word}»)` : ""}، واقرأ كل جملة بصوت عالٍ مرتين قبل كتابة التي بعدها.`
                     : kind.includes("تحويل الجمل")
                       ? "تدريب تحويل: خذ المثال التطبيقي وحوّله ثلاث مرات: إلى نفي، ثم إلى سؤال، ثم إلى زمن/صيغة أخرى تعلّمتها في هذا المستوى، وقل كل تحويل بصوت عالٍ قبل كتابته."
                       : kind.includes("أخطاء شائعة")
@@ -1353,12 +1365,15 @@ function LessonView(props: {
             return (
               <article key={g} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
                 <h4 className="font-black text-[var(--accent)]">{gi + 1}. {g}</h4>
+                <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-black ${gi === 0 ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)] text-[var(--dim)]"}`}>
+                  {gi === 0 ? (content.grammarIsNew ? "⭐ نقطة جديدة في هذا الدرس — تُدرَّس لأول مرة" : "⭐ نقطة إتقان — مرور ثانٍ أعمق على نقطة سبق تدريسها") : "مراجعة لما سبق"}
+                </span>
                 <p className="mt-1 text-sm leading-6"><b>الشرح:</b> {grammarExplain(g)}</p>
                 <p className="mt-1 text-sm leading-6"><b>{kind === "قاعدة أساسية" ? "مدخل القاعدة:" : "كيف تتدرب عليها:"}</b> {guide}</p>
-                <p className="mt-1 text-sm leading-6"><b>مثال تطبيقي:</b> <span className="font-script font-bold" dir={lang.rtl ? "rtl" : "ltr"}>{example.text}</span> — {example.ar}. وكلمة مفتاحية: <span className="font-script font-bold" dir={lang.rtl ? "rtl" : "ltr"}>{vocabEx.word}</span> ({vocabEx.ar}).</p>
+                <p className="mt-1 text-sm leading-6"><b>مثال تطبيقي:</b> <span className="font-script font-bold" dir={lang.rtl ? "rtl" : "ltr"}>{example.text}</span> — {example.ar}.{vocabEx && <> وكلمة مفتاحية: <span className="font-script font-bold" dir={lang.rtl ? "rtl" : "ltr"}>{vocabEx.word}</span> ({vocabEx.ar}).</>}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" aria-label={`اسمع المثال التطبيقي للقاعدة ${gi + 1}`} onClick={() => speak(example.text, lang.speech, rate)} className="rounded-full bg-[var(--accent)] px-4 py-1.5 text-sm font-black text-white">🔊 اسمع المثال</button>
-                  <button type="button" aria-label={`اسمع الكلمة المفتاحية للقاعدة ${gi + 1}`} onClick={() => speak(vocabEx.word, lang.speech, rate)} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-black">🔊 اسمع الكلمة</button>
+                  {vocabEx && <button type="button" aria-label={`اسمع الكلمة المفتاحية للقاعدة ${gi + 1}`} onClick={() => speak(vocabEx.word, lang.speech, rate)} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-black">🔊 اسمع الكلمة</button>}
                 </div>
               </article>
             );
@@ -1544,8 +1559,10 @@ function LessonView(props: {
       <section aria-label="ملخص الدرس والواجب" className="mt-6 rounded-2xl border border-[var(--accent)] bg-[var(--accent-soft)] p-4">
         <h3 className="text-lg font-black text-[var(--accent)]">📌 ملخص الدرس وواجبه</h3>
         <ul className="mt-2 list-inside space-y-1.5 text-sm leading-6">
-          <li>• راجعت {vocabSet.length} كلمة و{lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية.</li>
-          <li>• درست ١٠ نقاط قواعد ببطاقات مفصّلة من أصل ٨٠ نقطة في مستوى {stage.label}.</li>
+          <li>• {isFoundation
+            ? <>تدرّبت على حروف هذا الدرس بالترتيب الأبجدي ونطقها الصحيح، وعلى {lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية — تعلّمت حتى الآن {content.learnedPhraseCount} من {content.totalPhrases} عبارة، وتبدأ كلماتك الأولى مع مستوى A1.</>
+            : <>{content.newVocab.length > 0 ? `تعلّمت ${content.newVocab.length} كلمات جديدة لأول مرة` : "رسّخت كلمات تعلّمتها في دروس سابقة"} وراجعت {content.reviewVocab.length} كلمة، وتدرّبت على {lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية — مجموع ما تعلّمته حتى الآن {content.learnedVocabCount} من {content.totalVocab} كلمة و{content.learnedPhraseCount} من {content.totalPhrases} عبارة.</>}</li>
+          <li>• درست نقطة القواعد «{grammarCards[0] ?? ""}» بعمق{grammarCards.length > 1 ? ` وراجعت ${grammarCards.length - 1} نقاط سابقة لها` : ""} ضمن تسلسل منهجي من ٨٠ نقطة في مستوى {stage.label}.</li>
           <li>• بنهاية المستوى كاملًا تستطيع: {stage.canDo}</li>
           <li>• <b>الواجب:</b> قبل الدرس التالي، أعد الاختبار حتى العلامة الكاملة، واستمع للحوار مرة صباحًا ومرة مساءً، واكتب جملة واحدة جديدة كل ساعة يقظة.</li>
           <li>• <b>قاعدة ذهبية:</b> ٢٠ دقيقة يوميًا بتركيز كامل أفضل من ٣ ساعات مرة أسبوعيًا — الاستمرارية تبني اللغة.</li>
@@ -1710,7 +1727,7 @@ function LegalView(props: { page: LegalPage; onBack: () => void; onOpenLegal: (p
   const [sent, setSent] = useState<string | null>(null);
   const [formErr, setFormErr] = useState<string | null>(null);
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16">
+    <main className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl pb-16">
       <div className="sticky top-0 z-30 -mx-4 bg-[var(--bg)] px-4 pb-2 pt-safe">
         <button type="button" aria-label="العودة إلى الصفحة الرئيسية" onClick={props.onBack} className="mt-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-bold">→ الرئيسية</button>
       </div>
@@ -1779,7 +1796,7 @@ function PublishView(props: { state: State; onBack: () => void; onOpenLegal: (p:
   const doneCount = CHECKLIST.filter((c) => c.auto || checks[c.id]).length;
   const progressCsv = ["language,stage,lesson,completed_at", ...props.state.progress.map((r) => `${r.languageCode},${r.stage},${r.lessonIndex + 1},${r.completedAt}`)].join("\n");
   return (
-    <main className="mx-auto max-w-3xl px-4 pb-16">
+    <main className="mx-auto w-full max-w-3xl px-4 lg:max-w-5xl pb-16">
       <div className="sticky top-0 z-30 -mx-4 bg-[var(--bg)] px-4 pb-2 pt-safe">
         <button type="button" aria-label="العودة إلى الصفحة الرئيسية" onClick={props.onBack} className="mt-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-sm font-bold">→ الرئيسية</button>
       </div>
@@ -1829,7 +1846,7 @@ function PublishView(props: { state: State; onBack: () => void; onOpenLegal: (p:
 
       <section aria-label="تنزيل ملفات النشر" className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <h3 className="text-lg font-black">⬇️ ملفات النشر — تنزيل فوري بالدومين أعلاه</h3>
-        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <button type="button" aria-label="تنزيل sitemap.xml" onClick={() => downloadText("sitemap.xml", buildSitemap(base), "application/xml;charset=utf-8")} className="rounded-xl bg-[var(--accent)] px-4 py-2.5 font-black text-white">sitemap.xml (٨٠ لغة)</button>
           <button type="button" aria-label="تنزيل robots.txt" onClick={() => downloadText("robots.txt", buildRobots(base))} className="rounded-xl bg-[var(--accent)] px-4 py-2.5 font-black text-white">robots.txt</button>
           <button type="button" aria-label="تنزيل manifest.webmanifest" onClick={() => downloadText("manifest.webmanifest", buildManifest(), "application/json;charset=utf-8")} className="rounded-xl bg-[var(--accent)] px-4 py-2.5 font-black text-white">manifest.webmanifest</button>
