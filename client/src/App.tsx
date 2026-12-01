@@ -42,7 +42,7 @@ function buildRobots(base: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`;
 }
 function buildManifest(): string {
-  return JSON.stringify({ name: "فصيح — تعلّم ٨٠ لغة من الحروف حتى C2", short_name: "فصيح", description: "٥٦٠٠٠ درس تفاعلي صوتي في ٨٠ لغة، من التأسيس حتى C2 وفق CEFR.", lang: "ar", dir: "rtl", start_url: "/", scope: "/", display: "standalone", background_color: "#FFFBF0", theme_color: "#0B6B4F", icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] }, null, 2);
+  return JSON.stringify({ name: "فصيح — تعلّم ٨٠ لغة من الحروف حتى C2", short_name: "فصيح", description: "١٦٨٠٠٠ درس تفاعلي صوتي في ٨٠ لغة، من التأسيس حتى C2 وفق CEFR.", lang: "ar", dir: "rtl", start_url: "/", scope: "/", display: "standalone", background_color: "#FFFBF0", theme_color: "#0B6B4F", icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] }, null, 2);
 }
 function buildVercelJson(): string {
   return JSON.stringify({ $schema: "https://openapi.vercel.sh/vercel.json", cleanUrls: true, trailingSlash: false, rewrites: [{ source: "/languages/:id/:stage", destination: "/index.html" }, { source: "/languages/:id", destination: "/index.html" }, { source: "/privacy", destination: "/index.html" }, { source: "/terms", destination: "/index.html" }, { source: "/about", destination: "/index.html" }, { source: "/contact", destination: "/index.html" }, { source: "/publish", destination: "/index.html" }], headers: [{ source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] }] }, null, 2);
@@ -67,6 +67,7 @@ function buildReadme(base: string): string {
 type AudioStatus = "idle" | "speaking" | "unavailable";
 type AudioListener = (s: AudioStatus) => void;
 const audioListeners = new Set<AudioListener>();
+
 function setAudioStatus(s: AudioStatus) {
   audioListeners.forEach((fn) => fn(s));
 }
@@ -347,7 +348,7 @@ function Logo({ size = 56 }: { size?: number }) {
 }
 
 const key = (lang: string, stage: string, idx: number) => `${lang}:${stage}:${idx}`;
-const LESSONS_PER_STAGE = 100;
+const LESSONS_PER_STAGE = 300;
 const TOTAL_PER_LANG = STAGES.length * LESSONS_PER_STAGE;
 
 function langProgress(progress: ProgressRow[], langId: string) {
@@ -445,12 +446,12 @@ export function App() {
       if (!el) { el = document.createElement("meta"); if (prop) el.setAttribute("property", name); else el.setAttribute("name", name); document.head.appendChild(el); }
       el.setAttribute("content", content);
     };
-    let title = "فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ٥٦٠٠٠ درس تفاعلي";
-    let desc = "فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة من الحرف الأول حتى C2 وفق CEFR. ٥٦٠٠٠ درس تفاعلي صوتي.";
+    let title = "فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ١٦٨٠٠٠ درس تفاعلي";
+    let desc = "فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة من الحرف الأول حتى C2 وفق CEFR. ١٦٨٠٠٠ درس تفاعلي صوتي.";
     let path = "/";
     if (view.kind === "language") {
       const l = ALL_LANGUAGES.find((x) => x.id === view.id);
-      if (l) { title = `تعلّم ${l.nameAr} (${l.english}) من الصفر حتى C2 | فصيح`; desc = `تعلّم ${l.nameAr} من الحروف حتى C2: ٧٠٠ درس تفاعلي صوتي، أبجدية ${l.script}، قواعد CEFR كاملة وشرح بالعربية. ${l.speakers} متحدث — ${l.region}.`; path = `/languages/${l.id}`; }
+      if (l) { title = `تعلّم ${l.nameAr} (${l.english}) من الصفر حتى C2 | فصيح`; desc = `تعلّم ${l.nameAr} من الحروف حتى C2: ٢١٠٠ درس تفاعلي صوتي، أبجدية ${l.script}، قواعد CEFR كاملة وشرح بالعربية. ${l.speakers} متحدث — ${l.region}.`; path = `/languages/${l.id}`; }
     } else if (view.kind === "lesson") {
       const l = ALL_LANGUAGES.find((x) => x.id === view.id); const s = STAGES.find((x) => x.id === view.stageId);
       if (l && s) { title = `${l.nameAr} — ${s.label} الدرس ${view.lessonIndex + 1}: ${s.themes[view.lessonIndex] ?? s.titleAr} | فصيح`; desc = `درس ${l.nameAr} مستوى ${s.label} (${s.titleAr}): مفردات وعبارات وقواعد واستماع ونطق تفاعلي بالعربية.`; path = `/languages/${l.id}/${s.id}`; }
@@ -808,7 +809,7 @@ function HomeView(props: {
       )}
 
       <footer className="mt-8 pb-2 text-center text-xs text-[var(--dim)]">
-        <p>٨٠ لغة × ٧٠٠ درس = ٥٦٠٠٠ درس صوتي تفاعلي، و٨٠ نقطة قواعد في كل مستوى، وبنك مفردات موسّع لكل لغة تُختار منه مفردات وعبارات وقواعد كل درس على حدة. المنهج مبني على الإطار الأوروبي المرجعي CEFR — من التأسيس والحروف حتى C2.</p>
+        <p>٨٠ لغة × ٢١٠٠ درس = ١٦٨٠٠٠ درس صوتي تفاعلي، و٢٤٠ نقطة قواعد في كل مستوى، وبنك مفردات موسّع لكل لغة تُختار منه مفردات وعبارات وقواعد كل درس على حدة. المنهج مبني على الإطار الأوروبي المرجعي CEFR — من التأسيس والحروف حتى C2.</p>
         <nav aria-label="روابط الموقع والصفحات القانونية" className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" aria-label="من نحن — عن فصيح" onClick={() => props.onOpenLegal("about")} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">من نحن</button>
           <button type="button" aria-label="سياسة الخصوصية" onClick={() => props.onOpenLegal("privacy")} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">سياسة الخصوصية</button>
@@ -1336,7 +1337,7 @@ function LessonView(props: {
 
       <section aria-label="قواعد هذا الدرس بالتفصيل" className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <h3 className="text-lg font-black">قواعد {stage.label} بالتفصيل — نقطة جديدة ثم مراجعة</h3>
-        <p className="mt-1 text-sm leading-6 text-[var(--dim)]">نقاط قواعد {stage.label} الثمانون مرتّبة في تسلسل منهجي ثابت: كل درس يعلّم النقطة التالية في التسلسل بعمق (البطاقة الأولى)، ثم يراجع النقاط التي قبلها. هدف مفردات المستوى: {stage.vocabTarget}.</p>
+        <p className="mt-1 text-sm leading-6 text-[var(--dim)]">نقاط قواعد {stage.label} المئة والستون مرتّبة في تسلسل منهجي ثابت: كل درس يعلّم النقطة التالية في التسلسل بعمق (البطاقة الأولى)، ثم يراجع النقاط التي قبلها. هدف مفردات المستوى: {stage.vocabTarget}.</p>
         <div className="mt-3 space-y-3">
           {grammarCards.map((g, gi) => {
             const example = lessonPhrases[gi % lessonPhrases.length]!;
@@ -1562,7 +1563,7 @@ function LessonView(props: {
           <li>• {isFoundation
             ? <>تدرّبت على حروف هذا الدرس بالترتيب الأبجدي ونطقها الصحيح، وعلى {lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية — تعلّمت حتى الآن {content.learnedPhraseCount} من {content.totalPhrases} عبارة، وتبدأ كلماتك الأولى مع مستوى A1.</>
             : <>{content.newVocab.length > 0 ? `تعلّمت ${content.newVocab.length} كلمات جديدة لأول مرة` : "رسّخت كلمات تعلّمتها في دروس سابقة"} وراجعت {content.reviewVocab.length} كلمة، وتدرّبت على {lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية — مجموع ما تعلّمته حتى الآن {content.learnedVocabCount} من {content.totalVocab} كلمة و{content.learnedPhraseCount} من {content.totalPhrases} عبارة.</>}</li>
-          <li>• درست نقطة القواعد «{grammarCards[0] ?? ""}» بعمق{grammarCards.length > 1 ? ` وراجعت ${grammarCards.length - 1} نقاط سابقة لها` : ""} ضمن تسلسل منهجي من ٨٠ نقطة في مستوى {stage.label}.</li>
+          <li>• درست نقطة القواعد «{grammarCards[0] ?? ""}» بعمق{grammarCards.length > 1 ? ` وراجعت ${grammarCards.length - 1} نقاط سابقة لها` : ""} ضمن تسلسل منهجي من ٢٤٠ نقطة في مستوى {stage.label}.</li>
           <li>• بنهاية المستوى كاملًا تستطيع: {stage.canDo}</li>
           <li>• <b>الواجب:</b> قبل الدرس التالي، أعد الاختبار حتى العلامة الكاملة، واستمع للحوار مرة صباحًا ومرة مساءً، واكتب جملة واحدة جديدة كل ساعة يقظة.</li>
           <li>• <b>قاعدة ذهبية:</b> ٢٠ دقيقة يوميًا بتركيز كامل أفضل من ٣ ساعات مرة أسبوعيًا — الاستمرارية تبني اللغة.</li>
@@ -1703,7 +1704,7 @@ const LEGAL_CONTENT: Record<LegalPage, { title: string; intro: string; sections:
     title: "من نحن — عن فصيح",
     intro: "فصيح منصّة عربية وُلدت من فكرة بسيطة: أن يتعلّم الناطق بالعربية أي لغة كبرى في العالم بمسار واحد واضح، من أول حرف حتى الإتقان، دون تشتّت بين تطبيقات ومصادر متفرقة.",
     sections: [
-      { h: "ماذا يقدّم فصيح؟", p: "٨٠ لغة بترتيب مدروس من الإنجليزية إلى السواحيلية، لكل لغة ٧٠٠ درس: ١٠٠ درس في كل مستوى من المستويات السبعة (التأسيس والحروف، A1، A2، B1، B2، C1، C2) — بإجمالي ٥٦٠٠٠ درس. كل درس يجمع مفردات وبطاقات، عبارات حقيقية، ١٠ بطاقات قواعد مفصّلة من أصل ٨٠ نقطة في المستوى، استماعًا ونطقًا، حوارًا، فراغات وترتيب كلمات وإملاءً، قراءة بأسئلة فهم، وثقافة وسياقًا، واختبارًا موسّعًا ومهام تحدّث وكتابة." },
+      { h: "ماذا يقدّم فصيح؟", p: "٨٠ لغة بترتيب مدروس من الإنجليزية إلى السواحيلية، لكل لغة ٢١٠٠ درس: ٣٠٠ درس في كل مستوى من المستويات السبعة (التأسيس والحروف، A1، A2، B1، B2، C1، C2) — بإجمالي ١٦٨٠٠٠ درس. كل درس يجمع مفردات وبطاقات، عبارات حقيقية، ١٠ بطاقات قواعد مفصّلة من أصل ٢٤٠ نقطة في المستوى، استماعًا ونطقًا، حوارًا، فراغات وترتيب كلمات وإملاءً، قراءة بأسئلة فهم، وثقافة وسياقًا، واختبارًا موسّعًا ومهام تحدّث وكتابة." },
       { h: "منهجنا", p: "نبني المسار على الإطار الأوروبي المرجعي المشترك للغات CEFR، ونبدأ من الأبجدية والأصوات قبل أي قاعدة. لكل درس محتوى يُختار له وحده من بنك مفردات وعبارات اللغة الكامل، فلا يتطابق درسان. الشرح كله بالعربية، والمحتوى باللغة الهدف مع نطق فوري بأصوات جهازك." },
       { h: "لماذا ٨٠ لغة؟", p: "لأن طموح المتعلّم لا يقف عند لغة واحدة: طالبٌ يحتاج الألمانية للدراسة، وموظّف يحتاج الإنجليزية للعمل، ومسافر يحتاج الإسبانية، وقارئ يحتاج الفرنسية. في فصيح تنتقل بينها كلها بنفس الطريقة ونفس الوضوح، وتقدّمك محفوظ لكل لغة على حدة." },
       { h: "قيمنا", p: "الوضوح قبل الزخرفة، والاستمرارية قبل الحماس المؤقت (٢٠ دقيقة يوميًا تبني لغة)، والصدق في الأرقام: أعداد المتحدثين عندنا تقريبية وموسومة بذلك، ولا ندّعي شهادات لا نمنحها." },
@@ -1821,8 +1822,8 @@ function PublishView(props: { state: State; onBack: () => void; onOpenLegal: (p:
         <h3 className="text-lg font-black">🔎 هكذا سيظهر فصيح في نتائج Google</h3>
         <div className="mt-3 rounded-xl border border-[var(--border)] bg-white p-4" dir="rtl">
           <div className="flex items-center gap-2 text-sm text-[#202124]"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B6B4F] font-bold text-white">ف</span><span>فصيح</span><span className="text-xs text-[#5f6368]" dir="ltr">{base}</span></div>
-          <div className="mt-1 text-xl leading-7 text-[#1a0dab]">فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ٥٦٠٠٠ درس تفاعلي</div>
-          <p className="mt-0.5 text-sm leading-6 text-[#4d5156]">فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة في العالم من الحرف الأول حتى الإتقان C2 وفق الإطار الأوروبي CEFR. ٥٦٠٠٠ درس تفاعلي صوتي، ٨٠ نقطة قواعد في كل مستوى.</p>
+          <div className="mt-1 text-xl leading-7 text-[#1a0dab]">فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ١٦٨٠٠٠ درس تفاعلي</div>
+          <p className="mt-0.5 text-sm leading-6 text-[#4d5156]">فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة في العالم من الحرف الأول حتى الإتقان C2 وفق الإطار الأوروبي CEFR. ١٦٨٠٠٠ درس تفاعلي صوتي، ٢٤٠ نقطة قواعد في كل مستوى.</p>
         </div>
         <p className="mt-2 text-xs leading-5 text-[var(--dim)]">معاينة تقريبية لشكل النتيجة — النصوص نفسها مضبوطة في وسوم الصفحة وبيانات JSON-LD.</p>
       </section>

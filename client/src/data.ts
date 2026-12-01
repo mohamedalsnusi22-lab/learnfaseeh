@@ -7,6 +7,8 @@ import { EXTRA_VOCAB } from "./data6";
 import { MORE_VOCAB } from "./data7";
 import { FULL_VOCAB } from "./data8";
 import { WIDE_VOCAB } from "./data9";
+import { MEGA_VOCAB } from "./data10";
+import { VAST_VOCAB } from "./data11";
 
 export interface AlphaChar {
   char: string;
@@ -170,6 +172,96 @@ for (const stage of STAGES) {
     }
   }
   stage.grammar = expandedGrammar;
+}
+
+// ---- التوسعة الثانية للدروس: ١٠٠ درس إضافي في كل مستوى (٢٠٠ درس × ٧ مستويات = ١٤٠٠ درس
+// لكل لغة × ٨٠ لغة = ١١٢٠٠٠ درس) و٨٠ نقطة قواعد إضافية في كل مستوى (١٦٠ نقطة) ----
+// الدروس المئة الأولى ونقاط القواعد الثمانون الأولى تبقى كما هي بنفس أرقامها وترتيبها
+// حتى لا يتأثر تقدّم المتعلم المحفوظ؛ الجديد يُلحق في النهاية فقط.
+const LESSON_VARIANTS_2 = [
+  "ورشة المحادثة الطويلة والمناقشة",
+  "الاستماع إلى نصوص أصيلة ومحاكاتها",
+  "القراءة الموسّعة ونقد النص",
+  "الكتابة الحرة والإبداعية",
+  "مشروع المستوى التطبيقي",
+  "تدريب الأذن: الأصوات والنبر",
+  "مواقف مهنية ورسمية واقعية",
+  "أدب وحكايات من الثقافة",
+  "محاكاة اختبارات الكفاءة الدولية",
+  "تحدّي الإتقان الشامل",
+] as const;
+
+const GRAMMAR_EXPANSIONS_2 = [
+  "التحليل العميق: بنية النقطة وأصلها",
+  "تدريب مكثّف: إنتاج حر في مواقف جديدة",
+  "تدريب مكثّف: تصحيح جمل خاطئة",
+  "مقارنة شاملة مع العربية ولغات أخرى",
+  "النقطة في النصوص الأدبية والصحفية",
+  "النقطة في الخطاب الرسمي والأكاديمي",
+  "أسئلة اختبارات دولية على النقطة",
+  "أخطاء متقدمة وفروق دقيقة",
+  "ربط النقطة بكل ما سبق في المستويات",
+  "مشروع إتقان: درّس النقطة لغيرك",
+] as const;
+
+for (const stage of STAGES) {
+  const baseThemes = stage.themes.slice(0, 10);
+  for (const base of baseThemes) {
+    for (const variant of LESSON_VARIANTS_2) {
+      stage.themes.push(`${variant}: ${base}`);
+    }
+  }
+  const baseGrammar = stage.grammar.slice(0, 8);
+  for (const rule of baseGrammar) {
+    for (const expansion of GRAMMAR_EXPANSIONS_2) {
+      stage.grammar.push(`${rule} — ${expansion}`);
+    }
+  }
+}
+
+// ---- التوسعة الثالثة للدروس: ١٠٠ درس إضافي في كل مستوى (٣٠٠ درس × ٧ مستويات = ٢١٠٠ درس
+// لكل لغة × ٨٠ لغة = ١٦٨٠٠٠ درس) و٨٠ نقطة قواعد إضافية في كل مستوى (٢٤٠ نقطة) ----
+// الدروس المئتان الأولى ونقاط القواعد المئة والستون الأولى تبقى كما هي بنفس أرقامها
+// وترتيبها حتى لا يتأثر تقدّم المتعلم المحفوظ؛ الجديد يُلحق في النهاية فقط.
+const LESSON_VARIANTS_3 = [
+  "مناظرة وحجاج متقدم",
+  "استماع نقدي: محاضرات وخطب",
+  "قراءة بحثية ومصادر متعددة",
+  "كتابة مقال رأي منشور",
+  "محاكاة مواقف عمل حقيقية كاملة",
+  "تدريب نطق: الإيقاع والتنغيم",
+  "ترجمة فورية وتحريرية تطبيقية",
+  "نقد أدبي وسينمائي",
+  "إعداد بحث وعرض أكاديمي",
+  "ماراثون الإتقان النهائي",
+] as const;
+
+const GRAMMAR_EXPANSIONS_3 = [
+  "النقطة عبر العصور: تطورها التاريخي",
+  "تدريب مكثّف: محاكاة متحدث أصلي",
+  "تدريب مكثّف: أخطاء المتقدمين الخفية",
+  "النقطة في الأمثال والتعابير الشعبية",
+  "النقطة في النصوص القانونية والإدارية",
+  "النقطة في الشعر والخطابة",
+  "أسئلة مناظرات ومناقشات على النقطة",
+  "النقطة بعيون اللغويين: خلافات ومدارس",
+  "بناء نص كامل توظّف فيه النقطة عشر مرات",
+  "تقييم ذاتي وشهادة إتقان للنقطة",
+] as const;
+
+for (const stage of STAGES) {
+  const baseThemes = stage.themes.slice(0, 10);
+  for (const base of baseThemes) {
+    for (const variant of LESSON_VARIANTS_3) {
+      stage.themes.push(`${variant}: ${base}`);
+    }
+  }
+  const baseGrammar = stage.grammar.slice(0, 8);
+  for (const rule of baseGrammar) {
+    for (const expansion of GRAMMAR_EXPANSIONS_3) {
+      stage.grammar.push(`${rule} — ${expansion}`);
+    }
+  }
 }
 
 const latin = (
@@ -420,4 +512,26 @@ for (const lang of ALL_LANGUAGES) {
   if (!wide) continue;
   const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
   lang.vocab = [...lang.vocab, ...wide.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
+}
+
+// دمج بنك المفردات الحقيقي الخامس (١٠٠ كلمة أساسية أخرى لكل لغة من data10: طبيعة وطقس
+// وحيوانات وجسم وصحة وبيت ومدينة ومواصلات وأفعال وصفات وفصول) بعد كلمات data9، بلا تكرار —
+// فيكبر بنك كل لغة إلى نحو ٢٦٥–٣١٥ كلمة حقيقية، ويوزّعها محرّك الدروس على كامل المسار
+// الموسّع (١٤٠٠ درس) حتى أواخر C2.
+for (const lang of ALL_LANGUAGES) {
+  const mega = MEGA_VOCAB[lang.id];
+  if (!mega) continue;
+  const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
+  lang.vocab = [...lang.vocab, ...mega.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
+}
+
+// دمج بنك المفردات الحقيقي السادس (١٥٠ كلمة أساسية أخرى لكل لغة من data11: حيوانات وطعام
+// وجسم ومهن وأماكن وأفعال وصفات وطبيعة ومفاهيم وأعداد ترتيبية وعائلة وأدوات يومية) بعد
+// كلمات data10، بلا تكرار — فيكبر بنك كل لغة إلى نحو ٤١٠–٤٦٥ كلمة حقيقية، ويوزّعها محرّك
+// الدروس على كامل المسار الموسّع (٢١٠٠ درس) حتى أواخر C2.
+for (const lang of ALL_LANGUAGES) {
+  const vast = VAST_VOCAB[lang.id];
+  if (!vast) continue;
+  const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
+  lang.vocab = [...lang.vocab, ...vast.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
 }
