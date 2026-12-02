@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { SafeAreaTopScrim } from "./SafeAreaTopScrim";
+import { supabase } from "./supabase";
+import type { Session } from "@supabase/supabase-js";
 import { api, type ApiResponse } from "./api";
 import { ALL_LANGUAGES, STAGES, type Language, type Stage } from "./data";
 import { getLessonContent, vocabPool, phrasePool, grammarExplain, lessonDisplayTitle } from "./lesson";
@@ -42,7 +44,7 @@ function buildRobots(base: string): string {
   return `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`;
 }
 function buildManifest(): string {
-  return JSON.stringify({ name: "فصيح — تعلّم ٨٠ لغة من الحروف حتى C2", short_name: "فصيح", description: "٢٣٥٢٠٠٠ درس تفاعلي صوتي في ٨٠ لغة، من التأسيس حتى C2 وفق CEFR.", lang: "ar", dir: "rtl", start_url: "/", scope: "/", display: "standalone", background_color: "#FFFBF0", theme_color: "#0B6B4F", icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] }, null, 2);
+  return JSON.stringify({ name: "فصيح — تعلّم ٨٠ لغة من الحروف حتى C2", short_name: "فصيح", description: "٢٤٠٨٠٠٠ درس تفاعلي صوتي في ٨٠ لغة، من التأسيس حتى C2 وفق CEFR.", lang: "ar", dir: "rtl", start_url: "/", scope: "/", display: "standalone", background_color: "#FFFBF0", theme_color: "#0B6B4F", icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] }, null, 2);
 }
 function buildVercelJson(): string {
   return JSON.stringify({ $schema: "https://openapi.vercel.sh/vercel.json", cleanUrls: true, trailingSlash: false, rewrites: [{ source: "/languages/:id/:stage", destination: "/index.html" }, { source: "/languages/:id", destination: "/index.html" }, { source: "/privacy", destination: "/index.html" }, { source: "/terms", destination: "/index.html" }, { source: "/about", destination: "/index.html" }, { source: "/contact", destination: "/index.html" }, { source: "/publish", destination: "/index.html" }], headers: [{ source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] }] }, null, 2);
@@ -348,7 +350,7 @@ function Logo({ size = 56 }: { size?: number }) {
 }
 
 const key = (lang: string, stage: string, idx: number) => `${lang}:${stage}:${idx}`;
-const LESSONS_PER_STAGE = 4200;
+const LESSONS_PER_STAGE = 4300;
 const TOTAL_PER_LANG = STAGES.length * LESSONS_PER_STAGE;
 
 function langProgress(progress: ProgressRow[], langId: string) {
@@ -377,12 +379,96 @@ function computeStreak(progress: ProgressRow[]): number {
   return streak;
 }
 
+/* ------------------------------ تسجيل الدخول والمزامنة ------------------------------
+   Supabase Auth (رابط دخول بالبريد) + مزامنة التقدّم بين الأجهزة.
+   يُحفَظ التقدّم محليًا دائمًا (localStorage)؛ وعند تسجيل الدخول يُزامَن أيضًا
+   مع جدول user_progress في Supabase (انظر api.ts و SUPABASE-SYNC-NOTES.md).
+   أُعيد تطبيق هذا المكوّن بعد كل نسخ لـ App.tsx من الأرتيفكت. */
+function AuthBox({ session }: { session: Session | null }) {
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+
+  const sendLink = async () => {
+    const addr = email.trim();
+    if (!addr || !addr.includes("@")) { setErr("اكتب بريدًا إلكترونيًا صحيحًا."); return; }
+    setSending(true); setErr(null); setSent(null);
+    const { error } = await supabase.auth.signInWithOtp({
+      email: addr,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    setSending(false);
+    if (error) setErr("تعذّر إرسال الرابط، حاول مرة أخرى.");
+    else setSent("تم إرسال رابط الدخول إلى بريدك.");
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pt-3 lg:max-w-5xl">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+        {session ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="truncate text-sm font-bold">{session.user.email}</div>
+              <div className="text-xs font-medium text-[var(--dim)]">تقدّمك يتزامن بين أجهزتك</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => supabase.auth.signOut()}
+              className="rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-bold"
+            >
+              تسجيل الخروج
+            </button>
+          </div>
+        ) : (
+          <div>
+            <div className="text-sm font-bold">سجّل دخولك ليُحفَظ تقدّمك على كل أجهزتك</div>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input
+                type="email"
+                dir="ltr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") void sendLink(); }}
+                placeholder="بريدك الإلكتروني"
+                aria-label="البريد الإلكتروني"
+                className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => void sendLink()}
+                disabled={sending}
+                className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+              >
+                {sending ? "جارٍ الإرسال…" : "أرسل رابط الدخول"}
+              </button>
+            </div>
+            {sent && <div className="mt-2 text-xs font-bold text-[var(--accent)]">{sent}</div>}
+            {err && <div className="mt-2 text-xs font-bold text-[#b91c1c]">{err}</div>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const queryClient = useQueryClient();
   const [view, setView] = useState<View>({ kind: "home" });
   const [tab, setTab] = useState<"home" | "mine" | "progress">("home");
   const [notice, setNotice] = useState<string | null>(null);
   const [audio, setAudio] = useState<AudioStatus>("idle");
+  const [session, setSession] = useState<Session | null>(null);
+
+  // جلسة Supabase: عند تسجيل الدخول/الخروج أعد تحميل التقدّم وادمجه مع السحابة
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => {
+      setSession(s);
+      void queryClient.invalidateQueries({ queryKey: ["state"] });
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [queryClient]);
 
   // تهيئة أصوات النطق مبكرًا (تُحمَّل لا تزامنيًا في أغلب المتصفحات)
   // وتجهيزها عند أول لمسة حتى يعمل أول زر صوت يضغطه المتعلم.
@@ -446,12 +532,12 @@ export function App() {
       if (!el) { el = document.createElement("meta"); if (prop) el.setAttribute("property", name); else el.setAttribute("name", name); document.head.appendChild(el); }
       el.setAttribute("content", content);
     };
-    let title = "فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ٢٣٥٢٠٠٠ درس تفاعلي";
-    let desc = "فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة من الحرف الأول حتى C2 وفق CEFR. ٢٣٥٢٠٠٠ درس تفاعلي صوتي.";
+    let title = "فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ٢٤٠٨٠٠٠ درس تفاعلي";
+    let desc = "فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة من الحرف الأول حتى C2 وفق CEFR. ٢٤٠٨٠٠٠ درس تفاعلي صوتي.";
     let path = "/";
     if (view.kind === "language") {
       const l = ALL_LANGUAGES.find((x) => x.id === view.id);
-      if (l) { title = `تعلّم ${l.nameAr} (${l.english}) من الصفر حتى C2 | فصيح`; desc = `تعلّم ${l.nameAr} من الحروف حتى C2: ٢٩٤٠٠ درس تفاعلي صوتي، أبجدية ${l.script}، قواعد CEFR كاملة وشرح بالعربية. ${l.speakers} متحدث — ${l.region}.`; path = `/languages/${l.id}`; }
+      if (l) { title = `تعلّم ${l.nameAr} (${l.english}) من الصفر حتى C2 | فصيح`; desc = `تعلّم ${l.nameAr} من الحروف حتى C2: ٣٠١٠٠ درس تفاعلي صوتي، أبجدية ${l.script}، قواعد CEFR كاملة وشرح بالعربية. ${l.speakers} متحدث — ${l.region}.`; path = `/languages/${l.id}`; }
     } else if (view.kind === "lesson") {
       const l = ALL_LANGUAGES.find((x) => x.id === view.id); const s = STAGES.find((x) => x.id === view.stageId);
       if (l && s) { title = `${l.nameAr} — ${s.label} الدرس ${view.lessonIndex + 1}: ${lessonDisplayTitle(l, s, view.lessonIndex)} | فصيح`; desc = `درس ${l.nameAr} مستوى ${s.label} (${s.titleAr}): مفردات وعبارات وقواعد واستماع ونطق تفاعلي بالعربية.`; path = `/languages/${l.id}/${s.id}`; }
@@ -481,6 +567,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]" dir="rtl" lang="ar">
       <SafeAreaTopScrim backgroundColor="var(--bg)" />
+      <AuthBox session={session} />
 
       {view.kind === "home" && (
         <HomeView
@@ -809,7 +896,7 @@ function HomeView(props: {
       )}
 
       <footer className="mt-8 pb-2 text-center text-xs text-[var(--dim)]">
-        <p>٨٠ لغة × ٢٩٤٠٠ درس = ٢٣٥٢٠٠٠ درس صوتي تفاعلي، و٣٣٦٠ نقطة قواعد في كل مستوى، وبنك مفردات موسّع لكل لغة تُختار منه مفردات وعبارات وقواعد كل درس على حدة. المنهج مبني على الإطار الأوروبي المرجعي CEFR — من التأسيس والحروف حتى C2.</p>
+        <p>٨٠ لغة × ٣٠١٠٠ درس = ٢٤٠٨٠٠٠ درس صوتي تفاعلي، و٣٤٤٠ نقطة قواعد في كل مستوى، وبنك مفردات موسّع لكل لغة تُختار منه مفردات وعبارات وقواعد كل درس على حدة. المنهج مبني على الإطار الأوروبي المرجعي CEFR — من التأسيس والحروف حتى C2.</p>
         <nav aria-label="روابط الموقع والصفحات القانونية" className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button type="button" aria-label="من نحن — عن فصيح" onClick={() => props.onOpenLegal("about")} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">من نحن</button>
           <button type="button" aria-label="سياسة الخصوصية" onClick={() => props.onOpenLegal("privacy")} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">سياسة الخصوصية</button>
@@ -1565,7 +1652,7 @@ function LessonView(props: {
           <li>• {isFoundation
             ? <>تدرّبت على حروف هذا الدرس بالترتيب الأبجدي ونطقها الصحيح، وعلى {lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية — تعلّمت حتى الآن {content.learnedPhraseCount} من {content.totalPhrases} عبارة، وتبدأ كلماتك الأولى مع مستوى A1.</>
             : <>{content.newVocab.length > 0 ? `تعلّمت ${content.newVocab.length} كلمات جديدة لأول مرة` : "رسّخت كلمات تعلّمتها في دروس سابقة"} وراجعت {content.reviewVocab.length} كلمة، وتدرّبت على {lessonPhrases.length} عبارة في حوار واستماع وإملاء وترجمة عكسية — مجموع ما تعلّمته حتى الآن {content.learnedVocabCount} من {content.totalVocab} كلمة و{content.learnedPhraseCount} من {content.totalPhrases} عبارة.</>}</li>
-          <li>• درست نقطة القواعد «{grammarCards[0] ?? ""}» بعمق{grammarCards.length > 1 ? ` وراجعت ${grammarCards.length - 1} نقاط سابقة لها` : ""} ضمن تسلسل منهجي من ٣٣٦٠ نقطة في مستوى {stage.label}.</li>
+          <li>• درست نقطة القواعد «{grammarCards[0] ?? ""}» بعمق{grammarCards.length > 1 ? ` وراجعت ${grammarCards.length - 1} نقاط سابقة لها` : ""} ضمن تسلسل منهجي من ٣٤٤٠ نقطة في مستوى {stage.label}.</li>
           <li>• بنهاية المستوى كاملًا تستطيع: {stage.canDo}</li>
           <li>• <b>الواجب:</b> قبل الدرس التالي، أعد الاختبار حتى العلامة الكاملة، واستمع للحوار مرة صباحًا ومرة مساءً، واكتب جملة واحدة جديدة كل ساعة يقظة.</li>
           <li>• <b>قاعدة ذهبية:</b> ٢٠ دقيقة يوميًا بتركيز كامل أفضل من ٣ ساعات مرة أسبوعيًا — الاستمرارية تبني اللغة.</li>
@@ -1706,7 +1793,7 @@ const LEGAL_CONTENT: Record<LegalPage, { title: string; intro: string; sections:
     title: "من نحن — عن فصيح",
     intro: "فصيح منصّة عربية وُلدت من فكرة بسيطة: أن يتعلّم الناطق بالعربية أي لغة كبرى في العالم بمسار واحد واضح، من أول حرف حتى الإتقان، دون تشتّت بين تطبيقات ومصادر متفرقة.",
     sections: [
-      { h: "ماذا يقدّم فصيح؟", p: "٨٠ لغة بترتيب مدروس من الإنجليزية إلى السواحيلية، لكل لغة ٢٩٤٠٠ درس: ٤٢٠٠ درس في كل مستوى من المستويات السبعة (التأسيس والحروف، A1، A2، B1، B2، C1، C2) — بإجمالي ٢٣٥٢٠٠٠ درس. كل درس يجمع مفردات وبطاقات، عبارات حقيقية، ١٠ بطاقات قواعد مفصّلة من أصل ٣٣٦٠ نقطة في المستوى، استماعًا ونطقًا، حوارًا، فراغات وترتيب كلمات وإملاءً، قراءة بأسئلة فهم، وثقافة وسياقًا، واختبارًا موسّعًا ومهام تحدّث وكتابة." },
+      { h: "ماذا يقدّم فصيح؟", p: "٨٠ لغة بترتيب مدروس من الإنجليزية إلى السواحيلية، لكل لغة ٣٠١٠٠ درس: ٤٣٠٠ درس في كل مستوى من المستويات السبعة (التأسيس والحروف، A1، A2، B1، B2، C1، C2) — بإجمالي ٢٤٠٨٠٠٠ درس. كل درس يجمع مفردات وبطاقات، عبارات حقيقية، ١٠ بطاقات قواعد مفصّلة من أصل ٣٤٤٠ نقطة في المستوى، استماعًا ونطقًا، حوارًا، فراغات وترتيب كلمات وإملاءً، قراءة بأسئلة فهم، وثقافة وسياقًا، واختبارًا موسّعًا ومهام تحدّث وكتابة." },
       { h: "منهجنا", p: "نبني المسار على الإطار الأوروبي المرجعي المشترك للغات CEFR، ونبدأ من الأبجدية والأصوات قبل أي قاعدة. لكل درس محتوى يُختار له وحده من بنك مفردات وعبارات اللغة الكامل، فلا يتطابق درسان. الشرح كله بالعربية، والمحتوى باللغة الهدف مع نطق فوري بأصوات جهازك." },
       { h: "لماذا ٨٠ لغة؟", p: "لأن طموح المتعلّم لا يقف عند لغة واحدة: طالبٌ يحتاج الألمانية للدراسة، وموظّف يحتاج الإنجليزية للعمل، ومسافر يحتاج الإسبانية، وقارئ يحتاج الفرنسية. في فصيح تنتقل بينها كلها بنفس الطريقة ونفس الوضوح، وتقدّمك محفوظ لكل لغة على حدة." },
       { h: "قيمنا", p: "الوضوح قبل الزخرفة، والاستمرارية قبل الحماس المؤقت (٢٠ دقيقة يوميًا تبني لغة)، والصدق في الأرقام: أعداد المتحدثين عندنا تقريبية وموسومة بذلك، ولا ندّعي شهادات لا نمنحها." },
@@ -1824,8 +1911,8 @@ function PublishView(props: { state: State; onBack: () => void; onOpenLegal: (p:
         <h3 className="text-lg font-black">🔎 هكذا سيظهر فصيح في نتائج Google</h3>
         <div className="mt-3 rounded-xl border border-[var(--border)] bg-white p-4" dir="rtl">
           <div className="flex items-center gap-2 text-sm text-[#202124]"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B6B4F] font-bold text-white">ف</span><span>فصيح</span><span className="text-xs text-[#5f6368]" dir="ltr">{base}</span></div>
-          <div className="mt-1 text-xl leading-7 text-[#1a0dab]">فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ٢٣٥٢٠٠٠ درس تفاعلي</div>
-          <p className="mt-0.5 text-sm leading-6 text-[#4d5156]">فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة في العالم من الحرف الأول حتى الإتقان C2 وفق الإطار الأوروبي CEFR. ٢٣٥٢٠٠٠ درس تفاعلي صوتي، ٣٣٦٠ نقطة قواعد في كل مستوى.</p>
+          <div className="mt-1 text-xl leading-7 text-[#1a0dab]">فصيح | تعلّم ٨٠ لغة من الحروف حتى C2 — ٢٤٠٨٠٠٠ درس تفاعلي</div>
+          <p className="mt-0.5 text-sm leading-6 text-[#4d5156]">فصيح — منصّة عربية لتعلّم أشهر ٨٠ لغة في العالم من الحرف الأول حتى الإتقان C2 وفق الإطار الأوروبي CEFR. ٢٤٠٨٠٠٠ درس تفاعلي صوتي، ٣٤٤٠ نقطة قواعد في كل مستوى.</p>
         </div>
         <p className="mt-2 text-xs leading-5 text-[var(--dim)]">معاينة تقريبية لشكل النتيجة — النصوص نفسها مضبوطة في وسوم الصفحة وبيانات JSON-LD.</p>
       </section>

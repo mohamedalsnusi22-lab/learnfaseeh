@@ -48,6 +48,7 @@ import { GRAND36_VOCAB } from "./data47";
 import { GRAND37_VOCAB } from "./data48";
 import { GRAND38_VOCAB } from "./data49";
 import { GRAND39_VOCAB } from "./data50";
+import { GRAND40_VOCAB } from "./data51";
 
 export interface AlphaChar {
   char: string;
@@ -2081,6 +2082,51 @@ for (const stage of STAGES) {
   }
 }
 
+// التوسعة الثالثة والأربعون: ١٠ أنواع دروس جديدة × ١٠ مواضيع أساسية = ١٠٠ درس إضافي
+// لكل مرحلة (٤٣٠٠ درس لكل مرحلة، ٣٠١٠٠ درس لكل لغة، ٢٤٠٨٠٠٠ درس إجمالًا)،
+// و١٠ توسعات قواعد جديدة × ٨ قواعد أساسية = ٨٠ نقطة قواعد إضافية لكل مرحلة
+// (٣٤٤٠ نقطة لكل مرحلة). تُلحق في النهاية فقط فلا يتغيّر ترقيم أي درس سابق.
+const LESSON_VARIANTS_43 = [
+  "ورشة صياغة العقود والاتفاقيات التجارية",
+  "تدريب المرشدين السياحيين وشرح المعالم الأثرية",
+  "محاكاة المؤتمرات الطبية وعرض الحالات السريرية",
+  "ورشة كتابة المقالات الافتتاحية والتحليل الصحفي",
+  "الاستماع إلى البودكاست العلمي وتلخيصه أكاديميًا",
+  "مشروع بحثي: دراسة لهجة محلية موثّقة",
+  "تدريب خدمة العملاء ومراكز الاتصال الاحترافية",
+  "مواقف هندسية: عرض المشاريع والمواصفات الفنية",
+  "محاكاة ورش ريادة الأعمال وعروض المستثمرين",
+  "تحدّي الإتقان الأسطوري العشرون: ختام المسار الموسّع الأعظم الحادي والعشرون",
+] as const;
+
+const GRAMMAR_EXPANSIONS_43 = [
+  "النقطة في صياغة العقود والاتفاقيات التجارية",
+  "النقطة في إرشاد السياح وشرح المعالم الأثرية",
+  "النقطة في عرض الحالات السريرية بالمؤتمرات الطبية",
+  "توظيف النقطة في كتابة المقالات الافتتاحية والتحليل الصحفي",
+  "النقطة في تلخيص البودكاست العلمي أكاديميًا",
+  "النقطة في توثيق اللهجات المحلية ودراستها",
+  "النقطة في خدمة العملاء ومراكز الاتصال الاحترافية",
+  "النقطة في عرض المشاريع والمواصفات الفنية الهندسية",
+  "النقطة في عروض ريادة الأعمال أمام المستثمرين",
+  "إتقان النقطة حتى مستوى الأسطورة اللغوية التاسعة عشرة",
+] as const;
+
+for (const stage of STAGES) {
+  const baseThemes = stage.themes.slice(0, 10);
+  for (const base of baseThemes) {
+    for (const variant of LESSON_VARIANTS_43) {
+      stage.themes.push(`${variant}: ${base}`);
+    }
+  }
+  const baseGrammar = stage.grammar.slice(0, 8);
+  for (const rule of baseGrammar) {
+    for (const expansion of GRAMMAR_EXPANSIONS_43) {
+      stage.grammar.push(`${rule} — ${expansion}`);
+    }
+  }
+}
+
 const latin = (
   extra: AlphaChar[] = [],
   names: Record<string, string> = {},
@@ -2825,4 +2871,19 @@ for (const lang of ALL_LANGUAGES) {
   if (!grand39) continue;
   const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
   lang.vocab = [...lang.vocab, ...grand39.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
+}
+
+// دمج بنك المفردات الحقيقي السادس والأربعين (١٥٠ كلمة أساسية أخرى لكل لغة من data51:
+// مكتبة منزلية وقراءة وشاي وأعشاب وخبز منزلي وتنظيم وتخزين منزلي وإضاءة وديكور
+// وغسيل وعناية بالملابس ومكتب منزلي متقدّم وسفر وتعبئة أمتعة ولياقة منزلية متقدّمة
+// وأفعال متقدّمة ٢٥)
+// بعد كلمات data50، بلا تكرار — فيكبر بنك كل لغة، ويوزّعها محرّك الدروس على كامل المسار
+// الموسّع (٣٠١٠٠ درس) حتى أواخر C2.
+// كسابقه: ترجمة حقيقية مكتوبة لكل لغة من اللغات الثمانين، بما فيها اللغات الخمسون
+// الأقل انتشارًا — وترجماتها مكتوبة بالنموذج وتحتاج مراجعة ناطقين أصليين.
+for (const lang of ALL_LANGUAGES) {
+  const grand40 = GRAND40_VOCAB[lang.id];
+  if (!grand40) continue;
+  const seen = new Set(lang.vocab.map((w) => w.word.trim().toLowerCase()));
+  lang.vocab = [...lang.vocab, ...grand40.filter((w) => !seen.has(w.word.trim().toLowerCase()))];
 }

@@ -1,4 +1,4 @@
-// محرّك منهج الدروس الحقيقية المتسلسلة: كل لغة مسار واحد من ٢٩٤٠٠ درس (٧ مستويات × ٤٢٠٠)،
+// محرّك منهج الدروس الحقيقية المتسلسلة: كل لغة مسار واحد من ٣٠١٠٠ درس (٧ مستويات × ٤٣٠٠)،
 // وكل عنصر في بنوك اللغة يُقدَّم مرة واحدة فقط في موضعه المحدد من المسار، بترتيب تربوي ثابت:
 // - المفردات: بنك اللغة مرتّب (الأساسية ← بنك data6 ← بنك data7 ← بنك data8 ← بنك data9
 //   ← بنك data10 ← بنك data11 ← بنك data12 ← بنك data13 ← بنك data14 ← بنك data15
@@ -46,33 +46,33 @@ export function phrasePool(lang: Language): Phrase[] {
   return out;
 }
 
-const LESSONS_PER_STAGE = 4200;
+const LESSONS_PER_STAGE = 4300;
 
-/** موضع الدرس في المسار الكامل للغة: من ٠ (أول درس تأسيس) إلى ٢٩٣٩٩ (آخر درس C2). */
+/** موضع الدرس في المسار الكامل للغة: من ٠ (أول درس تأسيس) إلى ٣٠٠٩٩ (آخر درس C2). */
 function globalPosition(stage: Stage, lessonIndex: number): number {
   const si = Math.max(0, STAGES.findIndex((s) => s.id === stage.id));
   return si * LESSONS_PER_STAGE + lessonIndex;
 }
 
-/** الدرس العالمي الذي تُقدَّم فيه الكلمة رقم j من البنك: يبدأ التقديم مع A1 (الدرس ٤٢٠٠)
- *  ويمتد عبر كامل المسار حتى أواخر C2 (الدرس ٢٩٣٩٠)، فتظهر كلمات جديدة في كل المستويات
+/** الدرس العالمي الذي تُقدَّم فيه الكلمة رقم j من البنك: يبدأ التقديم مع A1 (الدرس ٤٣٠٠)
+ *  ويمتد عبر كامل المسار حتى أواخر C2 (الدرس ٣٠٠٩٠)، فتظهر كلمات جديدة في كل المستويات
  *  بما فيها B2 وC1 وC2 — قبل A1 تأسيس حروف. المنحنى شبه خطّي (أُس ١٫١٥) بحيث تحصل كل
  *  كلمة تقريبًا على درس تقديم خاص بها لا تتقاسمه مع كلمات أخرى، فتزيد الدروس الحاملة
  *  لكلمات جديدة إلى أقصى حد ممكن لبنك اللغة. */
 function vocabIntroAt(j: number, total: number): number {
   if (total <= 0) return Number.POSITIVE_INFINITY;
-  return 4200 + Math.floor(25190 * Math.pow(j / total, 1.15));
+  return 4300 + Math.floor(25790 * Math.pow(j / total, 1.15));
 }
 
 /** الدرس العالمي الذي تُقدَّم فيه العبارة رقم j: أول ثلاث عبارات من أول درس،
- *  ثم تُقدَّم البقية تدريجيًا عبر التأسيس وA1 وA2 حتى الدرس ٧٧٩٠ تقريبًا. */
+ *  ثم تُقدَّم البقية تدريجيًا عبر التأسيس وA1 وA2 حتى الدرس ٧٩٨٠ تقريبًا. */
 function phraseIntroAt(j: number, total: number): number {
   if (total <= 0) return Number.POSITIVE_INFINITY;
   if (j < 3) return 0;
-  return Math.floor(((j - 2) * 7790) / Math.max(1, total - 2));
+  return Math.floor(((j - 2) * 7980) / Math.max(1, total - 2));
 }
 
-/** تسلسل تدريس قواعد المستوى: القاعدة الأساسية ثم توسّعاتها، ثم التي بعدها — ٣٣٦٠ نقطة بترتيب منهجي. */
+/** تسلسل تدريس قواعد المستوى: القاعدة الأساسية ثم توسّعاتها، ثم التي بعدها — ٣٤٤٠ نقطة بترتيب منهجي. */
 const grammarSeqCache = new Map<string, string[]>();
 function grammarSequence(stage: Stage): string[] {
   const cached = grammarSeqCache.get(stage.id);
