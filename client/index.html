@@ -43,7 +43,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="فصيح" />
     <meta name="application-name" content="فصيح" />
-    <!-- Structured Data: WebSite + Organization + ItemList of languages -->
+    <!-- ADSENSE-JSONLD-START (يولّده scripts/generate-static-content.ts — لا تحذفه في أي مزامنة) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -56,10 +56,8 @@
           "alternateName": "Faseeh",
           "description": "منصّة عربية لتعلّم ٨٠ لغة من الحروف حتى C2 — ٢٤٠٨٠٠٠ درس تفاعلي.",
           "inLanguage": "ar",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://learnfaseeh.vercel.app/?q={search_term_string}",
-            "query-input": "required name=search_term_string"
+          "publisher": {
+            "@id": "https://learnfaseeh.vercel.app/#org"
           }
         },
         {
@@ -68,7 +66,16 @@
           "name": "فصيح",
           "url": "https://learnfaseeh.vercel.app/",
           "logo": "https://learnfaseeh.vercel.app/favicon.svg",
-          "description": "منصّة تعليم لغات بالعربية وفق الإطار الأوروبي CEFR."
+          "description": "منصّة تعليم لغات بالعربية وفق الإطار الأوروبي CEFR.",
+          "email": "mohamedalsnusi22@gmail.com",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "email": "mohamedalsnusi22@gmail.com",
+            "contactType": "customer support",
+            "availableLanguage": [
+              "ar"
+            ]
+          }
         },
         {
           "@type": "WebApplication",
@@ -77,20 +84,577 @@
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "Any",
           "inLanguage": "ar",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
           "featureList": "٨٠ لغة, ٢٤٠٨٠٠٠ درس, نطق صوتي, قواعد CEFR من التأسيس حتى C2"
+        },
+        {
+          "@type": "Course",
+          "name": "تعلّم ٨٠ لغة من الحروف حتى C2 على فصيح",
+          "description": "مناهج كاملة في ٨٠ لغة، لكل لغة ٣٠١٠٠ درس في سبعة مستويات من التأسيس والحروف حتى الإتقان C2، شرح بالعربية ومفردات وعبارات وقواعد واستماع ونطق وقراءة وكتابة.",
+          "url": "https://learnfaseeh.vercel.app/languages",
+          "inLanguage": "ar",
+          "provider": {
+            "@id": "https://learnfaseeh.vercel.app/#org"
+          },
+          "hasCourseInstance": [
+            {
+              "@type": "CourseInstance",
+              "name": "التأسيس — الحروف والأصوات",
+              "courseMode": "online"
+            },
+            {
+              "@type": "CourseInstance",
+              "name": "A1 — المبتدئ",
+              "courseMode": "online"
+            },
+            {
+              "@type": "CourseInstance",
+              "name": "A2 — الأساسي",
+              "courseMode": "online"
+            },
+            {
+              "@type": "CourseInstance",
+              "name": "B1 — المتوسط",
+              "courseMode": "online"
+            },
+            {
+              "@type": "CourseInstance",
+              "name": "B2 — فوق المتوسط",
+              "courseMode": "online"
+            },
+            {
+              "@type": "CourseInstance",
+              "name": "C1 — المتقدم",
+              "courseMode": "online"
+            },
+            {
+              "@type": "CourseInstance",
+              "name": "C2 — الإتقان",
+              "courseMode": "online"
+            }
+          ]
+        },
+        {
+          "@type": "ItemList",
+          "name": "لغات فصيح الثمانون",
+          "numberOfItems": 80,
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "تعلّم الإنجليزية (English)",
+              "url": "https://learnfaseeh.vercel.app/languages/en"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "تعلّم الإسبانية (Spanish)",
+              "url": "https://learnfaseeh.vercel.app/languages/es"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "تعلّم الفرنسية (French)",
+              "url": "https://learnfaseeh.vercel.app/languages/fr"
+            },
+            {
+              "@type": "ListItem",
+              "position": 4,
+              "name": "تعلّم الألمانية (German)",
+              "url": "https://learnfaseeh.vercel.app/languages/de"
+            },
+            {
+              "@type": "ListItem",
+              "position": 5,
+              "name": "تعلّم الصينية الماندرين (Mandarin Chinese)",
+              "url": "https://learnfaseeh.vercel.app/languages/zh"
+            },
+            {
+              "@type": "ListItem",
+              "position": 6,
+              "name": "تعلّم اليابانية (Japanese)",
+              "url": "https://learnfaseeh.vercel.app/languages/ja"
+            },
+            {
+              "@type": "ListItem",
+              "position": 7,
+              "name": "تعلّم البرتغالية (Portuguese)",
+              "url": "https://learnfaseeh.vercel.app/languages/pt"
+            },
+            {
+              "@type": "ListItem",
+              "position": 8,
+              "name": "تعلّم الروسية (Russian)",
+              "url": "https://learnfaseeh.vercel.app/languages/ru"
+            },
+            {
+              "@type": "ListItem",
+              "position": 9,
+              "name": "تعلّم العربية (Arabic)",
+              "url": "https://learnfaseeh.vercel.app/languages/ar"
+            },
+            {
+              "@type": "ListItem",
+              "position": 10,
+              "name": "تعلّم الكورية (Korean)",
+              "url": "https://learnfaseeh.vercel.app/languages/ko"
+            },
+            {
+              "@type": "ListItem",
+              "position": 11,
+              "name": "تعلّم الإندونيسية (Indonesian)",
+              "url": "https://learnfaseeh.vercel.app/languages/id"
+            },
+            {
+              "@type": "ListItem",
+              "position": 12,
+              "name": "تعلّم الإيطالية (Italian)",
+              "url": "https://learnfaseeh.vercel.app/languages/it"
+            },
+            {
+              "@type": "ListItem",
+              "position": 13,
+              "name": "تعلّم الهولندية (Dutch)",
+              "url": "https://learnfaseeh.vercel.app/languages/nl"
+            },
+            {
+              "@type": "ListItem",
+              "position": 14,
+              "name": "تعلّم التركية (Turkish)",
+              "url": "https://learnfaseeh.vercel.app/languages/tr"
+            },
+            {
+              "@type": "ListItem",
+              "position": 15,
+              "name": "تعلّم الهندية (Hindi)",
+              "url": "https://learnfaseeh.vercel.app/languages/hi"
+            },
+            {
+              "@type": "ListItem",
+              "position": 16,
+              "name": "تعلّم البولندية (Polish)",
+              "url": "https://learnfaseeh.vercel.app/languages/pl"
+            },
+            {
+              "@type": "ListItem",
+              "position": 17,
+              "name": "تعلّم الفيتنامية (Vietnamese)",
+              "url": "https://learnfaseeh.vercel.app/languages/vi"
+            },
+            {
+              "@type": "ListItem",
+              "position": 18,
+              "name": "تعلّم الفارسية (Persian)",
+              "url": "https://learnfaseeh.vercel.app/languages/fa"
+            },
+            {
+              "@type": "ListItem",
+              "position": 19,
+              "name": "تعلّم التشيكية (Czech)",
+              "url": "https://learnfaseeh.vercel.app/languages/cs"
+            },
+            {
+              "@type": "ListItem",
+              "position": 20,
+              "name": "تعلّم الأوكرانية (Ukrainian)",
+              "url": "https://learnfaseeh.vercel.app/languages/uk"
+            },
+            {
+              "@type": "ListItem",
+              "position": 21,
+              "name": "تعلّم المجرية (Hungarian)",
+              "url": "https://learnfaseeh.vercel.app/languages/hu"
+            },
+            {
+              "@type": "ListItem",
+              "position": 22,
+              "name": "تعلّم السويدية (Swedish)",
+              "url": "https://learnfaseeh.vercel.app/languages/sv"
+            },
+            {
+              "@type": "ListItem",
+              "position": 23,
+              "name": "تعلّم الرومانية (Romanian)",
+              "url": "https://learnfaseeh.vercel.app/languages/ro"
+            },
+            {
+              "@type": "ListItem",
+              "position": 24,
+              "name": "تعلّم اليونانية (Greek)",
+              "url": "https://learnfaseeh.vercel.app/languages/el"
+            },
+            {
+              "@type": "ListItem",
+              "position": 25,
+              "name": "تعلّم الدنماركية (Danish)",
+              "url": "https://learnfaseeh.vercel.app/languages/da"
+            },
+            {
+              "@type": "ListItem",
+              "position": 26,
+              "name": "تعلّم الفنلندية (Finnish)",
+              "url": "https://learnfaseeh.vercel.app/languages/fi"
+            },
+            {
+              "@type": "ListItem",
+              "position": 27,
+              "name": "تعلّم العبرية (Hebrew)",
+              "url": "https://learnfaseeh.vercel.app/languages/he"
+            },
+            {
+              "@type": "ListItem",
+              "position": 28,
+              "name": "تعلّم الأردية (Urdu)",
+              "url": "https://learnfaseeh.vercel.app/languages/ur"
+            },
+            {
+              "@type": "ListItem",
+              "position": 29,
+              "name": "تعلّم البنغالية (Bengali)",
+              "url": "https://learnfaseeh.vercel.app/languages/bn"
+            },
+            {
+              "@type": "ListItem",
+              "position": 30,
+              "name": "تعلّم التايلاندية (Thai)",
+              "url": "https://learnfaseeh.vercel.app/languages/th"
+            },
+            {
+              "@type": "ListItem",
+              "position": 31,
+              "name": "تعلّم المالايالامية (Malayalam)",
+              "url": "https://learnfaseeh.vercel.app/languages/ml"
+            },
+            {
+              "@type": "ListItem",
+              "position": 32,
+              "name": "تعلّم التاميلية (Tamil)",
+              "url": "https://learnfaseeh.vercel.app/languages/ta"
+            },
+            {
+              "@type": "ListItem",
+              "position": 33,
+              "name": "تعلّم التيلوغوية (Telugu)",
+              "url": "https://learnfaseeh.vercel.app/languages/te"
+            },
+            {
+              "@type": "ListItem",
+              "position": 34,
+              "name": "تعلّم الماراثية (Marathi)",
+              "url": "https://learnfaseeh.vercel.app/languages/mr"
+            },
+            {
+              "@type": "ListItem",
+              "position": 35,
+              "name": "تعلّم الكانتونية (Cantonese)",
+              "url": "https://learnfaseeh.vercel.app/languages/yue"
+            },
+            {
+              "@type": "ListItem",
+              "position": 36,
+              "name": "تعلّم التاغالوغية / الفلبينية (Filipino / Tagalog)",
+              "url": "https://learnfaseeh.vercel.app/languages/tl"
+            },
+            {
+              "@type": "ListItem",
+              "position": 37,
+              "name": "تعلّم الأوزبكية (Uzbek)",
+              "url": "https://learnfaseeh.vercel.app/languages/uz"
+            },
+            {
+              "@type": "ListItem",
+              "position": 38,
+              "name": "تعلّم الكازاخية (Kazakh)",
+              "url": "https://learnfaseeh.vercel.app/languages/kk"
+            },
+            {
+              "@type": "ListItem",
+              "position": 39,
+              "name": "تعلّم الأذربيجانية (Azerbaijani)",
+              "url": "https://learnfaseeh.vercel.app/languages/az"
+            },
+            {
+              "@type": "ListItem",
+              "position": 40,
+              "name": "تعلّم الكردية (Kurdish)",
+              "url": "https://learnfaseeh.vercel.app/languages/ku"
+            },
+            {
+              "@type": "ListItem",
+              "position": 41,
+              "name": "تعلّم الصينية وو (Wu Chinese)",
+              "url": "https://learnfaseeh.vercel.app/languages/wuu"
+            },
+            {
+              "@type": "ListItem",
+              "position": 42,
+              "name": "تعلّم البنجابية الغربية (Western Punjabi)",
+              "url": "https://learnfaseeh.vercel.app/languages/pnb"
+            },
+            {
+              "@type": "ListItem",
+              "position": 43,
+              "name": "تعلّم البنجابية الشرقية (Eastern Punjabi)",
+              "url": "https://learnfaseeh.vercel.app/languages/pa"
+            },
+            {
+              "@type": "ListItem",
+              "position": 44,
+              "name": "تعلّم الكانادية (Kannada)",
+              "url": "https://learnfaseeh.vercel.app/languages/kn"
+            },
+            {
+              "@type": "ListItem",
+              "position": 45,
+              "name": "تعلّم الغوجاراتية (Gujarati)",
+              "url": "https://learnfaseeh.vercel.app/languages/gu"
+            },
+            {
+              "@type": "ListItem",
+              "position": 46,
+              "name": "تعلّم الأمهرية (Amharic)",
+              "url": "https://learnfaseeh.vercel.app/languages/am"
+            },
+            {
+              "@type": "ListItem",
+              "position": 47,
+              "name": "تعلّم البوجبورية (Bhojpuri)",
+              "url": "https://learnfaseeh.vercel.app/languages/bho"
+            },
+            {
+              "@type": "ListItem",
+              "position": 48,
+              "name": "تعلّم الصينية مين نان (Min Nan Chinese)",
+              "url": "https://learnfaseeh.vercel.app/languages/nan"
+            },
+            {
+              "@type": "ListItem",
+              "position": 49,
+              "name": "تعلّم الصينية جين (Jin Chinese)",
+              "url": "https://learnfaseeh.vercel.app/languages/cjy"
+            },
+            {
+              "@type": "ListItem",
+              "position": 50,
+              "name": "تعلّم اليوروبا (Yoruba)",
+              "url": "https://learnfaseeh.vercel.app/languages/yo"
+            },
+            {
+              "@type": "ListItem",
+              "position": 51,
+              "name": "تعلّم الصينية هاكا (Hakka Chinese)",
+              "url": "https://learnfaseeh.vercel.app/languages/hak"
+            },
+            {
+              "@type": "ListItem",
+              "position": 52,
+              "name": "تعلّم البورمية (Burmese)",
+              "url": "https://learnfaseeh.vercel.app/languages/my"
+            },
+            {
+              "@type": "ListItem",
+              "position": 53,
+              "name": "تعلّم الأوريا (Odia)",
+              "url": "https://learnfaseeh.vercel.app/languages/or"
+            },
+            {
+              "@type": "ListItem",
+              "position": 54,
+              "name": "تعلّم الأورومو (Oromo)",
+              "url": "https://learnfaseeh.vercel.app/languages/om"
+            },
+            {
+              "@type": "ListItem",
+              "position": 55,
+              "name": "تعلّم المايثيلية (Maithili)",
+              "url": "https://learnfaseeh.vercel.app/languages/mai"
+            },
+            {
+              "@type": "ListItem",
+              "position": 56,
+              "name": "تعلّم السوندانية (Sundanese)",
+              "url": "https://learnfaseeh.vercel.app/languages/su"
+            },
+            {
+              "@type": "ListItem",
+              "position": 57,
+              "name": "تعلّم السندية (Sindhi)",
+              "url": "https://learnfaseeh.vercel.app/languages/sd"
+            },
+            {
+              "@type": "ListItem",
+              "position": 58,
+              "name": "تعلّم الإيغبو (Igbo)",
+              "url": "https://learnfaseeh.vercel.app/languages/ig"
+            },
+            {
+              "@type": "ListItem",
+              "position": 59,
+              "name": "تعلّم الفولانية (Fula)",
+              "url": "https://learnfaseeh.vercel.app/languages/ff"
+            },
+            {
+              "@type": "ListItem",
+              "position": 60,
+              "name": "تعلّم الباشتوية (Pashto)",
+              "url": "https://learnfaseeh.vercel.app/languages/ps"
+            },
+            {
+              "@type": "ListItem",
+              "position": 61,
+              "name": "تعلّم النيبالية (Nepali)",
+              "url": "https://learnfaseeh.vercel.app/languages/ne"
+            },
+            {
+              "@type": "ListItem",
+              "position": 62,
+              "name": "تعلّم السنهالية (Sinhala)",
+              "url": "https://learnfaseeh.vercel.app/languages/si"
+            },
+            {
+              "@type": "ListItem",
+              "position": 63,
+              "name": "تعلّم الخمرية (Khmer)",
+              "url": "https://learnfaseeh.vercel.app/languages/km"
+            },
+            {
+              "@type": "ListItem",
+              "position": 64,
+              "name": "تعلّم التركمانية (Turkmen)",
+              "url": "https://learnfaseeh.vercel.app/languages/tk"
+            },
+            {
+              "@type": "ListItem",
+              "position": 65,
+              "name": "تعلّم الصومالية (Somali)",
+              "url": "https://learnfaseeh.vercel.app/languages/so"
+            },
+            {
+              "@type": "ListItem",
+              "position": 66,
+              "name": "تعلّم السيبوانية (Cebuano)",
+              "url": "https://learnfaseeh.vercel.app/languages/ceb"
+            },
+            {
+              "@type": "ListItem",
+              "position": 67,
+              "name": "تعلّم الملغاشية (Malagasy)",
+              "url": "https://learnfaseeh.vercel.app/languages/mg"
+            },
+            {
+              "@type": "ListItem",
+              "position": 68,
+              "name": "تعلّم الأسامية (Assamese)",
+              "url": "https://learnfaseeh.vercel.app/languages/as"
+            },
+            {
+              "@type": "ListItem",
+              "position": 69,
+              "name": "تعلّم الشونا (Shona)",
+              "url": "https://learnfaseeh.vercel.app/languages/sn"
+            },
+            {
+              "@type": "ListItem",
+              "position": 70,
+              "name": "تعلّم الزولو (Zulu)",
+              "url": "https://learnfaseeh.vercel.app/languages/zu"
+            },
+            {
+              "@type": "ListItem",
+              "position": 71,
+              "name": "تعلّم الكينيارواندا (Kinyarwanda)",
+              "url": "https://learnfaseeh.vercel.app/languages/rw"
+            },
+            {
+              "@type": "ListItem",
+              "position": 72,
+              "name": "تعلّم الهايتية الكريولية (Haitian Creole)",
+              "url": "https://learnfaseeh.vercel.app/languages/ht"
+            },
+            {
+              "@type": "ListItem",
+              "position": 73,
+              "name": "تعلّم الكيروندية (Kirundi)",
+              "url": "https://learnfaseeh.vercel.app/languages/rn"
+            },
+            {
+              "@type": "ListItem",
+              "position": 74,
+              "name": "تعلّم الإيلوكانو (Ilocano)",
+              "url": "https://learnfaseeh.vercel.app/languages/ilo"
+            },
+            {
+              "@type": "ListItem",
+              "position": 75,
+              "name": "تعلّم البيلاروسية (Belarusian)",
+              "url": "https://learnfaseeh.vercel.app/languages/be"
+            },
+            {
+              "@type": "ListItem",
+              "position": 76,
+              "name": "تعلّم الأويغورية (Uyghur)",
+              "url": "https://learnfaseeh.vercel.app/languages/ug"
+            },
+            {
+              "@type": "ListItem",
+              "position": 77,
+              "name": "تعلّم الكوسية (Xhosa)",
+              "url": "https://learnfaseeh.vercel.app/languages/xh"
+            },
+            {
+              "@type": "ListItem",
+              "position": 78,
+              "name": "تعلّم البدجينية النيجيرية (Nigerian Pidgin)",
+              "url": "https://learnfaseeh.vercel.app/languages/pcm"
+            },
+            {
+              "@type": "ListItem",
+              "position": 79,
+              "name": "تعلّم الهوسا (Hausa)",
+              "url": "https://learnfaseeh.vercel.app/languages/ha"
+            },
+            {
+              "@type": "ListItem",
+              "position": 80,
+              "name": "تعلّم السواحلية (Swahili)",
+              "url": "https://learnfaseeh.vercel.app/languages/sw"
+            }
+          ]
         }
       ]
     }
     </script>
+    <!-- ADSENSE-JSONLD-END -->
     <script src="./src/main.tsx" type="module"></script>
   </head>
   <body>
     <noscript>
-      <div style="font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:24px;text-align:center;line-height:1.9">
-        <h1>فصيح — تعلّم ٨٠ لغة من الحروف حتى C2</h1>
-        <p>فصيح منصّة عربية لتعلّم أشهر ٨٠ لغة في العالم: الإنجليزية، الإسبانية، الفرنسية، الألمانية، الصينية، اليابانية، البرتغالية، الروسية، الكورية وغيرها. كل لغة فيها ٣٠١٠٠ درس (٤٣٠٠ درس في كل مستوى: التأسيس، A1، A2، B1، B2، C1، C2) بإجمالي ٢٤٠٨٠٠٠ درس تفاعلي صوتي، مع أبجدية تفاعلية وقواعد مفصّلة واختبارات.</p>
-        <p>لاستخدام الدروس التفاعلية والصوتيات فعّل JavaScript في متصفحك ثم أعد تحميل الصفحة.</p>
+      <div style="font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:24px;line-height:1.9">
+        <h1 style="text-align:center">فصيح — تعلّم ٨٠ لغة من الحروف حتى C2</h1>
+        <p>فصيح منصّة عربية لتعلّم أشهر ٨٠ لغة في العالم بشرح كامل بالعربية: الإنجليزية، الإسبانية، الفرنسية، الألمانية، الصينية الماندرين، اليابانية، البرتغالية، الروسية، العربية، الكورية، الإندونيسية، الإيطالية، الهولندية، التركية، الهندية وغيرها حتى السواحيلية. لكل لغة مسار واحد متسلسل من ٣٠١٠٠ درس: ٤٣٠٠ درس في كل مستوى من المستويات السبعة (التأسيس والحروف، A1، A2، B1، B2، C1، C2) وفق الإطار الأوروبي المرجعي المشترك للغات CEFR — بإجمالي ٢٤٠٨٠٠٠ درس تفاعلي على المنصّة.</p>
+        <p>كل درس يجمع مفردات جديدة ببطاقات ونطق، عبارات حقيقية من الحياة اليومية، بطاقات قواعد مفصّلة (٣٤٤٠ نقطة قواعد في كل مستوى)، تدريب استماع ونطق، حوارًا، تمارين فراغات وترتيب كلمات وإملاء، نص قراءة بأسئلة فهم، لمحة ثقافة وسياق، واختبارًا موسّعًا ومهام تحدّث وكتابة. بنك مفردات كل لغة يضم آلاف الكلمات المترجمة إلى العربية تُقدَّم تدريجيًا عبر المسار كله مع مراجعة متباعدة، وتقدّمك محفوظ لكل لغة على حدة مع نقاط خبرة وسلسلة أيام تعلّم، ويمكنك تسجيل الدخول ببريدك لمزامنة تقدّمك بين أجهزتك.</p>
+        <p>ابدأ من أدلة اللغات المكتوبة: لكل لغة صفحة دليل فيها عدد متحدثيها ومنطقتها ودرجة صعوبتها وأبجديتها كاملة وأول كلماتها وعباراتها ومستوياتها السبعة، ولكل مستوى صفحة فيها موضوعاته وقواعده الأساسية وعيّنة من مفرداته. أمثلة:
+          <a href="/languages/en">تعلّم الإنجليزية</a> ·
+          <a href="/languages/es">تعلّم الإسبانية</a> ·
+          <a href="/languages/fr">تعلّم الفرنسية</a> ·
+          <a href="/languages/de">تعلّم الألمانية</a> ·
+          <a href="/languages/zh">تعلّم الصينية</a> ·
+          <a href="/languages/ja">تعلّم اليابانية</a> ·
+          <a href="/languages/tr">تعلّم التركية</a> ·
+          <a href="/languages/ko">تعلّم الكورية</a> ·
+          <a href="/languages">أدلة اللغات الثمانين كلها</a>
+        </p>
+        <p>
+          <a href="/about">من نحن — عن فصيح</a> ·
+          <a href="/privacy">سياسة الخصوصية</a> ·
+          <a href="/terms">الشروط والأحكام</a> ·
+          <a href="/contact">تواصل معنا</a>
+        </p>
+        <p>لاستخدام الدروس التفاعلية والصوتيات فعّل JavaScript في متصفحك ثم أعد تحميل الصفحة. صفحات الأدلة والصفحات التعريفية أعلاه تعمل دون JavaScript.</p>
       </div>
     </noscript>
     <div

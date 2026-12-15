@@ -18,7 +18,8 @@ type View =
   | { kind: "legal"; page: LegalPage }
   | { kind: "publish" };
 
-const SITE_PLACEHOLDER = "https://faseeh.example";
+// الدومين الحي الفعلي (كان faseeh.example — كان يكتب canonical خاطئًا بعد تحميل التطبيق)
+const SITE_PLACEHOLDER = "https://learnfaseeh.vercel.app";
 function normalizeDomain(input: string): string {
   const t = input.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
   return t ? `https://${t}` : SITE_PLACEHOLDER;
@@ -31,7 +32,7 @@ function downloadText(filename: string, content: string, mime = "text/plain;char
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 function buildSitemap(base: string): string {
-  const urls: string[] = [`${base}/`];
+  const urls: string[] = [`${base}/`, `${base}/languages`];
   for (const p of ["privacy", "terms", "about", "contact"]) urls.push(`${base}/${p}`);
   for (const l of ALL_LANGUAGES) {
     urls.push(`${base}/languages/${l.id}`);
@@ -47,13 +48,15 @@ function buildManifest(): string {
   return JSON.stringify({ name: "فصيح — تعلّم ٨٠ لغة من الحروف حتى C2", short_name: "فصيح", description: "٢٤٠٨٠٠٠ درس تفاعلي صوتي في ٨٠ لغة، من التأسيس حتى C2 وفق CEFR.", lang: "ar", dir: "rtl", start_url: "/", scope: "/", display: "standalone", background_color: "#FFFBF0", theme_color: "#0B6B4F", icons: [{ src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }] }, null, 2);
 }
 function buildVercelJson(): string {
-  return JSON.stringify({ $schema: "https://openapi.vercel.sh/vercel.json", cleanUrls: true, trailingSlash: false, rewrites: [{ source: "/languages/:id/:stage", destination: "/index.html" }, { source: "/languages/:id", destination: "/index.html" }, { source: "/privacy", destination: "/index.html" }, { source: "/terms", destination: "/index.html" }, { source: "/about", destination: "/index.html" }, { source: "/contact", destination: "/index.html" }, { source: "/publish", destination: "/index.html" }], headers: [{ source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] }] }, null, 2);
+  // الصفحات الثابتة الحقيقية (about/privacy/terms/contact و languages/<id>[/<stage>])
+  // تُقدَّم من نظام الملفات مع cleanUrls — لا rewrites لها حتى لا تعود قشرة SPA رقيقة.
+  return JSON.stringify({ $schema: "https://openapi.vercel.sh/vercel.json", buildCommand: "bun run build", installCommand: "bun install", outputDirectory: "client/dist", cleanUrls: true, trailingSlash: false, rewrites: [{ source: "/publish", destination: "/index.html" }], headers: [{ source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }, { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }] }, { source: "/ads.txt", headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }] }, { source: "/sitemap.xml", headers: [{ key: "Content-Type", value: "application/xml; charset=utf-8" }] }, { source: "/robots.txt", headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }] }] }, null, 2);
 }
 function buildEnvExample(base: string): string {
   return `# فصيح — انسخ إلى .env.local ولا ترفع القيم الحقيقية إلى GitHub\nVITE_SITE_URL=${base}\nNEXT_PUBLIC_SITE_URL=${base}\nNEXT_PUBLIC_SUPABASE_URL=\nNEXT_PUBLIC_SUPABASE_ANON_KEY=\nSUPABASE_SERVICE_ROLE_KEY=\nDATABASE_URL=\nNEXTAUTH_URL=${base}\nNEXTAUTH_SECRET=\nNEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=\n`;
 }
 function buildReadme(base: string): string {
-  return `# فصيح — دليل النشر على Vercel و Google\n\nالدومين الحالي: ${base} (استبدله بالدومين النهائي)\n\n## خطوات النشر\n1. أنشئ مستودع GitHub وارفع المشروع (git push).\n2. Vercel > Add New > Project > Import المستودع > Deploy (Build: bun run build — Output: client/dist).\n3. Vercel > Settings > Domains: أضف دومينك واتبع DNS.\n4. استبدل faseeh.example بالدومين الحقيقي في index.html و robots.txt و sitemap.xml — شاشة الجاهزية للنشر في فصيح تولّدها لك.\n5. قاعدة خارجية + تسجيل دخول: Supabase أو Vercel Postgres (انظر .env.example) — نسخة Muse وحدها لا تكفي على Vercel.\n6. Google Search Console: أضف الدومين، تحقق من الملكية، أرسل sitemap.xml.\n\n## أمان\nلا تشارك كلمة مرور أو كود تحقق مع أي شخص أو أداة. الربط يتم من صفحات Vercel/GitHub الرسمية وأنت مسجّل بنفسك.\n`;
+  return `# فصيح — دليل النشر على Vercel و Google\n\nالدومين الحالي: ${base} (استبدله بالدومين النهائي)\n\n## خطوات النشر\n1. أنشئ مستودع GitHub وارفع المشروع (git push).\n2. Vercel > Add New > Project > Import المستودع > Deploy (Build: bun run build — Output: client/dist).\n3. Vercel > Settings > Domains: أضف دومينك واتبع DNS.\n4. الدومين الحي الحالي learnfaseeh.vercel.app مضبوط في index.html و robots.txt و sitemap.xml والصفحات الثابتة؛ عند شراء دومين نهائي حدّثه فيها كلها (scripts/generate-static-content.ts يعيد توليد الصفحات الثابتة).\n5. قاعدة خارجية + تسجيل دخول: Supabase أو Vercel Postgres (انظر .env.example) — نسخة Muse وحدها لا تكفي على Vercel.\n6. Google Search Console: أضف الدومين، تحقق من الملكية، أرسل sitemap.xml.\n\n## أمان\nلا تشارك كلمة مرور أو كود تحقق مع أي شخص أو أداة. الربط يتم من صفحات Vercel/GitHub الرسمية وأنت مسجّل بنفسك.\n`;
 }
 
 /* ------------------------------ محرك النطق ------------------------------
@@ -454,7 +457,14 @@ function AuthBox({ session }: { session: Session | null }) {
 
 export function App() {
   const queryClient = useQueryClient();
-  const [view, setView] = useState<View>({ kind: "home" });
+  // روابط أدلة اللغات الثابتة تفتح التطبيق على اللغة نفسها: /?lang=en
+  const [view, setView] = useState<View>(() => {
+    try {
+      const id = new URLSearchParams(window.location.search).get("lang");
+      if (id && ALL_LANGUAGES.some((l) => l.id === id)) return { kind: "language", id };
+    } catch { /* تجاهل */ }
+    return { kind: "home" };
+  });
   const [tab, setTab] = useState<"home" | "mine" | "progress">("home");
   const [notice, setNotice] = useState<string | null>(null);
   const [audio, setAudio] = useState<AudioStatus>("idle");
@@ -903,6 +913,13 @@ function HomeView(props: {
           <button type="button" aria-label="الشروط والأحكام" onClick={() => props.onOpenLegal("terms")} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">الشروط والأحكام</button>
           <button type="button" aria-label="تواصل معنا" onClick={() => props.onOpenLegal("contact")} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">تواصل معنا</button>
           <button type="button" aria-label="الجاهزية للنشر على Vercel و Google" onClick={() => props.onOpenPublish()} className="rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-black text-white">🚀 الجاهزية للنشر</button>
+        </nav>
+        <nav aria-label="صفحات الموقع المكتوبة" className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-bold">
+          <a href="/languages" className="text-[var(--accent)] underline">أدلة اللغات الثمانين</a>
+          <a href="/about" className="text-[var(--accent)] underline">من نحن</a>
+          <a href="/privacy" className="text-[var(--accent)] underline">سياسة الخصوصية</a>
+          <a href="/terms" className="text-[var(--accent)] underline">الشروط والأحكام</a>
+          <a href="/contact" className="text-[var(--accent)] underline">تواصل معنا</a>
         </nav>
         <p className="mt-3">فصيح © {new Date().getFullYear()} — تعلّم لغة واحدة كل يوم، خطوة بخطوة.</p>
       </footer>
