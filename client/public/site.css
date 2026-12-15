@@ -1,0 +1,37 @@
+/* فصيح — أنماط الصفحات الثابتة (أدلة اللغات والصفحات التعريفية والقانونية) */
+:root{--accent:#0B6B4F;--accent-soft:#e6f4ee;--bg:#fffbf0;--surface:#fff;--text:#1c2420;--muted:#5b6a62;--border:#e3ddd0}
+@media (prefers-color-scheme:dark){:root{--bg:#101613;--surface:#18201b;--text:#eef4f0;--muted:#a7b8ae;--border:#2a352e;--accent-soft:#14352a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.9}
+a{color:var(--accent)}
+.site-header{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;align-items:center;z-index:10}
+.brand{font-size:1.5rem;font-weight:900;color:var(--accent);text-decoration:none}
+.brand span{font-size:.85rem;color:var(--muted);font-weight:700}
+.site-header nav{display:flex;flex-wrap:wrap;gap:.2rem 1rem}
+.site-header nav a{color:var(--text);text-decoration:none;font-weight:700;font-size:.95rem}
+.site-header nav a:hover{color:var(--accent)}
+main{max-width:880px;margin:0 auto;padding:1.2rem 1rem 3rem}
+h1{font-size:2rem;line-height:1.4;margin:.4rem 0}
+h2{font-size:1.4rem;color:var(--accent);margin:2rem 0 .6rem}
+h3{font-size:1.1rem;margin:1.4rem 0 .4rem}
+.lead{font-size:1.12rem}
+.muted{color:var(--muted)}
+.crumbs{font-size:.9rem;color:var(--muted)}
+.cta{display:inline-block;background:var(--accent);color:#fff!important;text-decoration:none;font-weight:900;padding:.8rem 1.6rem;border-radius:999px;margin:.8rem 0}
+.cta:hover{opacity:.92}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:1rem 0}
+.fact{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.7rem .9rem}
+.fact b{display:block;color:var(--accent);font-size:.85rem}
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;min-width:480px}
+th,td{padding:.5rem .8rem;border-bottom:1px solid var(--border);text-align:right;vertical-align:top}
+th{background:var(--accent-soft);color:var(--accent)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.6rem 1rem;margin:.5rem 0}
+summary{font-weight:800;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem;margin:1rem 0}
+.card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;text-decoration:none;color:var(--text)}
+.card:hover{border-color:var(--accent)}
+.card b{color:var(--accent)}
+.card .meta{color:var(--muted);font-size:.9rem}
+.site-footer{border-top:1px solid var(--border);background:var(--surface);padding:1.4rem 1rem;text-align:center}
+.site-footer nav{margin:.5rem 0}

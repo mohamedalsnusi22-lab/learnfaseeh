@@ -20,6 +20,7 @@
   "private": true,
   "scripts": {
     "build": "bun ./client/build.mjs",
+    "generate:static": "bun ./scripts/generate-static-content.ts",
     "typecheck": "bun x tsc --noEmit -p client/tsconfig.json"
   },
   "type": "module"
