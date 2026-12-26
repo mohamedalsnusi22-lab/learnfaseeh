@@ -6,18 +6,32 @@
 //   client/public/languages/<id>.html       (دليل كل لغة — ٨٠ صفحة)
 //   client/public/languages/<id>/<stage>.html (صفحة كل مستوى — ٥٦٠ صفحة)
 //   client/public/sitemap.xml + robots.txt + site.css
+//   client/public/blog.html + client/public/blog/<slug>.html (مقالات تحريرية أصلية)
 // ويحدّث كتلة JSON-LD في client/index.html بين علامتي ADSENSE-JSONLD.
+// محتوى المقالات وأوصاف اللغات الفريدة في scripts/content/*.json (جولة ٢٠٢٦-١٢-٢٦:
+// ردًّا على رفض AdSense الثاني لسبب وحيد «محتوى منخفض القيمة»).
 // التشغيل: bun run generate:static   (من جذر المستودع)
 // لا يمسّ بيانات الدروس ولا منطق التطبيق؛ الصفحات وصف صادق للموقع الحقيقي.
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { ALL_LANGUAGES, STAGES, type Language, type Stage } from "../client/src/data";
 import { vocabPool, grammarExplain } from "../client/src/lesson";
+import articles1 from "./content/articles-1.json";
+import articles2 from "./content/articles-2.json";
+import articles3 from "./content/articles-3.json";
+import profiles1 from "./content/profiles-1.json";
+import profiles2 from "./content/profiles-2.json";
+
+interface Article { slug: string; title: string; description: string; date: string; category: string; langs: string[]; bodyHtml: string }
+interface LangProfile { intro: string; grammar: string; arabicSpeaker: string; tips: string[] }
+const ARTICLES = [...articles1, ...articles2, ...articles3] as unknown as Article[];
+const PROFILES = { ...profiles1, ...profiles2 } as unknown as Record<string, LangProfile>;
+const articleBySlug = new Map(ARTICLES.map((a) => [a.slug, a]));
 
 const BASE = "https://learnfaseeh.vercel.app";
 const PUB = "pub-2954764639397704";
 const EMAIL = "mohamedalsnusi22@gmail.com";
-const LASTMOD = "2026-12-15";
+const LASTMOD = "2026-12-26";
 const PUBLIC = join(import.meta.dir, "..", "client", "public");
 const INDEX_HTML = join(import.meta.dir, "..", "client", "index.html");
 
@@ -40,6 +54,7 @@ const NAV = `<header class="site-header">
   <nav aria-label="التنقل الرئيسي">
     <a href="/">الرئيسية والدروس</a>
     <a href="/languages">كل اللغات</a>
+    <a href="/blog">مدونة فصيح</a>
     <a href="/about">من نحن</a>
     <a href="/privacy">سياسة الخصوصية</a>
     <a href="/terms">الشروط والأحكام</a>
@@ -50,7 +65,7 @@ const NAV = `<header class="site-header">
 const FOOTER = `<footer class="site-footer">
   <p><strong>فصيح</strong> — منصّة عربية لتعلّم ٨٠ لغة من الحروف حتى C2 وفق الإطار الأوروبي CEFR، بإجمالي ٢٤٠٨٠٠٠ درس تفاعلي.</p>
   <nav aria-label="روابط تذييل الصفحة">
-    <a href="/">ابدأ التعلّم</a> · <a href="/languages">أدلة اللغات</a> · <a href="/about">من نحن</a> ·
+    <a href="/">ابدأ التعلّم</a> · <a href="/languages">أدلة اللغات</a> · <a href="/blog">مدونة فصيح</a> · <a href="/about">من نحن</a> ·
     <a href="/privacy">سياسة الخصوصية</a> · <a href="/terms">الشروط والأحكام</a> · <a href="/contact">تواصل معنا</a>
   </nav>
   <p class="muted">أعداد المتحدثين أرقام تقريبية منشورة لأغراض تعليمية. المحتوى تعليمي ولا يمنح شهادة رسمية من جهة خارجية.</p>
@@ -194,11 +209,16 @@ summary{font-weight:800;cursor:pointer}
 .card .meta{color:var(--muted);font-size:.9rem}
 .site-footer{border-top:1px solid var(--border);background:var(--surface);padding:1.4rem 1rem;text-align:center}
 .site-footer nav{margin:.5rem 0}
+.byline{color:var(--muted);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:.8rem;margin-bottom:1.2rem}
+article p{margin:.9rem 0}
+article ul,article ol{padding-inline-start:1.4rem}
+.tag{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:.1rem .8rem;font-size:.85rem;font-weight:800}
 `;
 
 // ---------------------------------------------------------------- الصفحات التعريفية والقانونية
 function legalPages(): { file: string; html: string }[] {
   const updated = `<p class="muted">آخر تحديث: ١٥ ديسمبر ٢٠٢٦.</p>`;
+  const updatedNew = `<p class="muted">آخر تحديث: ٢٦ ديسمبر ٢٠٢٦.</p>`;
   const about = page({
     title: "من نحن — عن فصيح | تعلّم ٨٠ لغة من الحروف حتى C2",
     description:
@@ -220,6 +240,7 @@ function legalPages(): { file: string; html: string }[] {
     ],
     body: `<p class="crumbs"><a href="/">فصيح</a> ← من نحن</p>
 <h1>من نحن — عن فصيح</h1>
+${updatedNew}
 <p class="lead">فصيح منصّة عربية وُلدت من فكرة بسيطة: أن يتعلّم الناطق بالعربية أيَّ لغة كبرى في العالم بمسار واحد واضح، من أول حرف حتى الإتقان، دون تشتّت بين تطبيقات ومصادر متفرقة. الشرح كله بالعربية، والمحتوى باللغة التي تتعلّمها، مع نطق فوري من متصفحك.</p>
 <a class="cta" href="/">ابدأ التعلّم مجانًا</a>
 <h2>ماذا يقدّم فصيح؟</h2>
@@ -239,6 +260,9 @@ function legalPages(): { file: string; html: string }[] {
 </ul>
 <h2>قيمنا وصدقنا في الأرقام</h2>
 <p>الوضوح قبل الزخرفة، والصدق قبل التسويق: أعداد المتحدثين المعروضة عندنا أرقام تقريبية منشورة وموسومة بذلك، وساعات الوصول إلى B2 تقديرات إرشادية تختلف من متعلم لآخر، ولا ندّعي منح شهادات رسمية لا نمنحها — فصيح يبني مهارتك الحقيقية، وشهادات الكفاءة الدولية تصدرها جهاتها المعتمدة. المحتوى التعليمي يُراجَع ويُحدَّث باستمرار، وإن وجدت خطأ في كلمة أو ترجمة فنرحّب بتصحيحك عبر <a href="/contact">صفحة التواصل</a>، فتصحيحات المتعلمين جزء من تطوير المنصّة.</p>
+<h2>مدونة فصيح ونهجنا التحريري</h2>
+<p>إلى جانب الدروس التفاعلية، ننشر في <a href="/blog">مدونة فصيح</a> مقالات تحريرية أصلية بالعربية عن كيفية تعلّم اللغات فعلًا: التكرار المتباعد، تثبيت المفردات، تحسين النطق والاستماع، تجاوز الخوف من التحدث، اختيار اللغة المناسبة، وبناء روتين دراسة يومي واقعي. كل مقال مكتوب خصيصًا للناطق بالعربية، بأمثلة من صعوباته الحقيقية — كالأصوات غير الموجودة في العربية أو أنظمة الكتابة المختلفة — لا ترجمة آلية لمحتوى أجنبي ولا نصوص مكررة بين الصفحات.</p>
+<p>نهجنا التحريري واضح: معلومة عملية قابلة للتطبيق اليوم، دون وعود مبالغ فيها بطلاقة في أسبوعين، ودون أرقام مختلقة. حين نذكر تقديرًا (كساعات الوصول إلى مستوى B2 أو أعداد المتحدثين) نوسمه بأنه تقريبي. ونراجع المحتوى ونحدّثه دوريًا، ونرحّب بتصحيحات القرّاء والناطقين الأصليين عبر <a href="/contact">صفحة التواصل</a>، فكل تصحيح يصلنا يُراجَع ويُدمج في التحديثات.</p>
 <h2>ابدأ الآن</h2>
 <p>اختر لغتك من <a href="/languages">قائمة اللغات</a> واقرأ دليلها، ثم ابدأ درسك الأول مباشرة من <a href="/">الصفحة الرئيسية</a>. لا حاجة لحساب للبدء؛ تقدّمك يُحفظ على جهازك، ويمكنك تسجيل الدخول ببريدك لمزامنة تقدّمك بين أجهزتك.</p>`,
   });
@@ -365,6 +389,7 @@ ${updated}
     ],
     body: `<p class="crumbs"><a href="/">فصيح</a> ← تواصل معنا</p>
 <h1>تواصل معنا</h1>
+${updatedNew}
 <p class="lead">سؤال عن درس؟ اقتراح لغة أو تصحيح كلمة؟ مشكلة في الصوت أو تسجيل الدخول؟ يسعدنا سماعك. راسلنا على البريد التالي وسنرد عليك في أقرب وقت ممكن:</p>
 <p><a class="cta" href="mailto:${EMAIL}">${EMAIL}</a></p>
 <h2>كيف تكتب رسالة تساعدنا على مساعدتك بسرعة؟</h2>
@@ -372,6 +397,7 @@ ${updated}
 <li><strong>تصحيح محتوى:</strong> اذكر اللغة والمستوى ورقم الدرس إن أمكن، والكلمة أو العبارة كما تظهر، والصواب الذي تقترحه. تصحيحات المتعلمين والناطقين الأصليين مرحّب بها جدًا وتدخل في تحديثات المناهج.</li>
 <li><strong>مشكلة في الصوت:</strong> اذكر اللغة والدرس ونوع الجهاز والمتصفح، وما حدث بالضبط عند ضغط زر الصوت.</li>
 <li><strong>مشكلة في تسجيل الدخول أو المزامنة:</strong> اذكر البريد الذي سجّلت به (دون أي كلمة مرور أو كود — لن نطلبهما أبدًا) ووقت حدوث المشكلة.</li>
+<li><strong>تصحيح مقال في المدونة أو اقتراح موضوع:</strong> اذكر عنوان المقال من <a href="/blog">مدونة فصيح</a> والفقرة المقصودة، أو الموضوع الذي تتمنى أن نكتب عنه.</li>
 <li><strong>اقتراح لغة أو ميزة:</strong> اشرح ما تحتاجه ولماذا، فاقتراحات المتعلمين توجّه أولويات التطوير.</li>
 </ul>
 <h2>قبل أن تراسلنا عن الصوت</h2>
@@ -382,6 +408,7 @@ ${updated}
 <ul>
 <li><a href="/">الصفحة الرئيسية وبدء الدروس</a></li>
 <li><a href="/languages">أدلة اللغات الثمانين</a></li>
+<li><a href="/blog">مدونة فصيح — مقالات تعلّم اللغات</a></li>
 <li><a href="/about">من نحن — عن فصيح</a></li>
 <li><a href="/privacy">سياسة الخصوصية</a></li>
 <li><a href="/terms">الشروط والأحكام</a></li>
@@ -406,6 +433,45 @@ function stageVocabSlice(lang: Language, stageIdx: number, take: number) {
   return { words: pool.slice(start, start + take), total: pool.length };
 }
 
+// مقالات مقترحة لكل دليل لغة: مخصصة لبعض اللغات، وتدوير عام لبقيتها حتى لا تتطابق الصفحات
+const GUIDE_ARTICLES: Record<string, string[]> = {
+  en: ["arabic-speakers-english-mistakes", "pronunciation-guide", "listening-skills"],
+  zh: ["pronunciation-guide", "vocabulary-retention", "reading-to-learn"],
+  yue: ["pronunciation-guide", "listening-skills", "vocabulary-retention"],
+  ja: ["reading-to-learn", "vocabulary-retention", "learn-language-from-zero"],
+  ko: ["pronunciation-guide", "speaking-confidence", "daily-study-routine"],
+  vi: ["pronunciation-guide", "listening-skills", "spaced-repetition"],
+  th: ["pronunciation-guide", "reading-to-learn", "learn-language-from-zero"],
+  ar: ["choose-language-to-learn", "cefr-levels-explained", "grammar-vs-conversation"],
+  de: ["grammar-vs-conversation", "vocabulary-retention", "cefr-levels-explained"],
+  ru: ["grammar-vs-conversation", "pronunciation-guide", "spaced-repetition"],
+  fr: ["pronunciation-guide", "listening-skills", "arabic-speakers-english-mistakes"],
+  es: ["speaking-confidence", "daily-study-routine", "choose-language-to-learn"],
+  tr: ["grammar-vs-conversation", "vocabulary-retention", "speaking-confidence"],
+  fa: ["reading-to-learn", "vocabulary-retention", "choose-language-to-learn"],
+  ur: ["reading-to-learn", "listening-skills", "daily-study-routine"],
+  sw: ["learn-language-from-zero", "speaking-confidence", "choose-language-to-learn"],
+  pcm: ["speaking-confidence", "listening-skills", "choose-language-to-learn"],
+  ht: ["learn-language-from-zero", "speaking-confidence", "daily-study-routine"],
+};
+const ROTATING_ARTICLES = ["learn-language-from-zero", "spaced-repetition", "daily-study-routine", "vocabulary-retention", "speaking-confidence", "cefr-levels-explained", "grammar-vs-conversation", "listening-skills", "reading-to-learn", "choose-language-to-learn", "pronunciation-guide"];
+function articlesForGuide(lang: Language, idx: number): Article[] {
+  const slugs = GUIDE_ARTICLES[lang.id] ?? [0, 3, 7].map((o) => ROTATING_ARTICLES[(idx + o) % ROTATING_ARTICLES.length]!);
+  return slugs.map((sl) => articleBySlug.get(sl)).filter((a): a is Article => !!a);
+}
+function profileHtml(lang: Language): string {
+  const pr = PROFILES[lang.id];
+  if (!pr) return "";
+  const paras = pr.intro.split(/\n\n+/).map((t) => `<p>${esc(t.trim())}</p>`).join("\n");
+  return `<h2>عن ${esc(lang.nameAr)}: أين تُتكلَّم وكيف تُكتب؟</h2>
+${paras}
+<h2>أبرز سمات قواعد ${esc(lang.nameAr)}</h2>
+<p>${esc(pr.grammar)}</p>
+<h2>${esc(lang.nameAr)} من منظور الناطق بالعربية</h2>
+<p>${esc(pr.arabicSpeaker)}</p>
+<h2>نصائح عملية لتعلم ${esc(lang.nameAr)}</h2>
+<ul>${pr.tips.map((t) => `<li>${esc(t)}</li>`).join("\n")}</ul>`;
+}
 function guidePage(lang: Language, idx: number): string {
   const pool = vocabPool(lang);
   const prev = ALL_LANGUAGES[idx - 1];
@@ -490,6 +556,7 @@ function guidePage(lang: Language, idx: number): string {
   <div class="fact"><b>دروس المسار</b>٣٠١٠٠ درس</div>
   <div class="fact"><b>بنك المفردات</b>${arNum(pool.length)} كلمة</div>
 </div>
+${profileHtml(lang)}
 <h2>كيف يبني فصيح مسار ${esc(lang.nameAr)}؟</h2>
 <p>المسار واحد متسلسل لا دروس متفرقة: تبدأ بمستوى التأسيس حيث تتقن الحروف والأصوات وكتابة اسمك وكلماتك الأولى، ثم تتدرج عبر مستويات الإطار الأوروبي CEFR من A1 إلى C2. كل مستوى فيه ٤٣٠٠ درس و٣٤٤٠ نقطة قواعد، وكل درس يقدّم مادة جديدة محددة له وحده — كلمات وعبارات ونقطة قواعد لم تدرسها من قبل — مع مراجعة متباعدة لما سبق حتى يترسّخ. بنك مفردات ${esc(lang.nameAr)} في فصيح يضم ${arNum(pool.length)} كلمة مترجمة إلى العربية تُقدَّم تدريجيًا عبر المسار كله، فتظهر كلمات جديدة حتى في B2 وC1 وC2.</p>
 <p>درجة صعوبة ${esc(lang.nameAr)} للناطق بالعربية «${esc(lang.difficulty)}»، والتقدير الإرشادي للوصول إلى B2 نحو ${esc(lang.hoursToB2)} من الدراسة المنتظمة؛ بعشرين دقيقة يوميًا يتحول هذا التقدير إلى خطة واقعية على مدى أشهر. الأهم من السرعة هو الانتظام: درس قصير كل يوم أفضل من جلسة طويلة كل شهر.</p>
@@ -521,6 +588,9 @@ ${grammarHighlights}
 </ul>
 ${faqHtml(qa)}
 <p><a class="cta" href="/?lang=${lang.id}">ابدأ دروس ${esc(lang.nameAr)} الآن</a></p>
+<h2>من مدونة فصيح: مقالات تساعدك في تعلم ${esc(lang.nameAr)}</h2>
+<ul>${articlesForGuide(lang, idx).map((a) => `<li><a href="/blog/${a.slug}">${esc(a.title)}</a></li>`).join("\n")}</ul>
+<p><a href="/blog">كل مقالات مدونة فصيح</a></p>
 <nav aria-label="لغات أخرى">
 ${prev ? `<p>اللغة السابقة في قائمة فصيح: <a href="/languages/${prev.id}">${esc(prev.flag)} ${esc(prev.nameAr)}</a></p>` : ""}
 ${next ? `<p>اللغة التالية في قائمة فصيح: <a href="/languages/${next.id}">${esc(next.flag)} ${esc(next.nameAr)}</a></p>` : ""}
@@ -659,7 +729,75 @@ ${cards}
 </div>
 <h2>كيف تختار لغتك؟</h2>
 <p>اختر بحسب هدفك لا بحسب شهرة اللغة فقط: للعمل والدراسة العالمية تتصدر الإنجليزية، ولأوروبا الألمانية والفرنسية والإسبانية، ولآسيا الصينية واليابانية والكورية، وللمنطقة العربية التركية والفارسية والأردية. إن كنت مترددًا بين لغتين، ابدأ بالأسهل عليك من حيث نظام الكتابة والصعوبة المذكورة في بطاقة كل لغة، فإنهاء مسار واحد يبني عادة تعلّم تنفعك في كل لغة بعدها. تقدّمك محفوظ لكل لغة على حدة، فتستطيع تعلّم لغتين بالتوازي دون أن يضيع تقدّم أيٍّ منهما.</p>
+<h2>من مدونة فصيح</h2>
+<p>مقالات تحريرية أصلية بالعربية عن كيفية تعلّم اللغات بذكاء، كتبها فريق فصيح للناطق بالعربية:</p>
+<ul>${ARTICLES.slice(0, 4).map((a) => `<li><a href="/blog/${a.slug}">${esc(a.title)}</a></li>`).join("\n")}</ul>
+<p><a href="/blog">تصفّح كل مقالات مدونة فصيح</a></p>
 <p><a class="cta" href="/">ابدأ التعلّم من الصفحة الرئيسية</a></p>`,
+  });
+}
+
+// ---------------------------------------------------------------- مدونة فصيح
+function blogIndexPage(): string {
+  const cards = ARTICLES.map(
+    (a) => `<a class="card" href="/blog/${a.slug}"><span class="tag">${esc(a.category)}</span><br><b>${esc(a.title)}</b><br><span class="meta">${esc(a.description)}</span></a>`,
+  ).join("\n");
+  return page({
+    title: "مدونة فصيح — مقالات تعلّم اللغات بالعربية | فصيح",
+    description: "مقالات تحريرية أصلية بالعربية عن تعلّم اللغات: التكرار المتباعد، تثبيت المفردات، النطق والاستماع، التحدث بثقة، اختيار لغتك، ومستويات CEFR من A1 إلى C2.",
+    path: "/blog",
+    extraLd: [
+      breadcrumb([{ name: "فصيح", path: "/" }, { name: "مدونة فصيح", path: "/blog" }]),
+      {
+        "@context": "https://schema.org", "@type": "Blog", name: "مدونة فصيح", url: `${BASE}/blog`, inLanguage: "ar",
+        publisher: { "@type": "Organization", name: "فصيح", url: `${BASE}/` },
+        blogPost: ARTICLES.map((a) => ({ "@type": "BlogPosting", headline: a.title, url: `${BASE}/blog/${a.slug}`, datePublished: a.date })),
+      },
+    ],
+    body: `<p class="crumbs"><a href="/">فصيح</a> ← مدونة فصيح</p>
+<h1>مدونة فصيح: كيف تتعلم لغة فعلًا؟</h1>
+<p class="lead">دروس فصيح تبني لغتك درسًا بعد درس، وهذه المقالات تبني طريقة تعلّمك نفسها. كل مقال هنا مكتوب أصلًا بالعربية للناطق بها، بأمثلة من صعوباته الحقيقية، ويربطك بأدلة اللغات والدروس التي تطبّق فيها ما قرأته.</p>
+<div class="cards">
+${cards}
+</div>
+<p>جديد على تعلّم اللغات؟ ابدأ بمقال <a href="/blog/learn-language-from-zero">كيف تتعلم لغة جديدة من الصفر</a>، ثم اختر لغتك من <a href="/languages">أدلة اللغات الثمانين</a> وابدأ درسك الأول من <a href="/">الصفحة الرئيسية</a>.</p>`,
+  });
+}
+
+function articlePage(a: Article, idx: number): string {
+  const related = ARTICLES.filter((x) => x.slug !== a.slug && x.category === a.category)
+    .concat(ARTICLES.filter((x) => x.slug !== a.slug && x.category !== a.category))
+    .slice(0, 3);
+  const langLinks = a.langs
+    .map((id) => ALL_LANGUAGES.find((l) => l.id === id))
+    .filter((l): l is Language => !!l);
+  const dateAr = new Date(a.date + "T12:00:00Z").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return page({
+    title: `${a.title} | مدونة فصيح`,
+    description: a.description,
+    path: `/blog/${a.slug}`,
+    extraLd: [
+      breadcrumb([{ name: "فصيح", path: "/" }, { name: "مدونة فصيح", path: "/blog" }, { name: a.title, path: `/blog/${a.slug}` }]),
+      {
+        "@context": "https://schema.org", "@type": "Article", headline: a.title, description: a.description,
+        url: `${BASE}/blog/${a.slug}`, mainEntityOfPage: `${BASE}/blog/${a.slug}`, inLanguage: "ar",
+        datePublished: a.date, dateModified: a.date, articleSection: a.category,
+        author: { "@type": "Organization", name: "فريق فصيح", url: `${BASE}/about` },
+        publisher: { "@type": "Organization", name: "فصيح", url: `${BASE}/`, logo: { "@type": "ImageObject", url: `${BASE}/favicon.svg` } },
+        image: `${BASE}/og-image.svg`,
+      },
+    ],
+    body: `<p class="crumbs"><a href="/">فصيح</a> ← <a href="/blog">مدونة فصيح</a> ← ${esc(a.category)}</p>
+<article>
+<h1>${esc(a.title)}</h1>
+<p class="byline">بقلم فريق فصيح · نُشر في ${esc(dateAr)} · <span class="tag">${esc(a.category)}</span></p>
+${a.bodyHtml}
+</article>
+${langLinks.length ? `<h2>طبّق ما قرأته</h2>
+<p>ابدأ أو أكمل تعلّمك في: ${langLinks.map((l) => `<a href="/languages/${l.id}">${esc(l.flag)} ${esc(l.nameAr)}</a>`).join(" · ")}، أو تصفّح <a href="/languages">أدلة اللغات الثمانين</a> وابدأ من <a href="/">الصفحة الرئيسية</a>.</p>` : ""}
+<h2>اقرأ أيضًا من مدونة فصيح</h2>
+<ul>${related.map((r) => `<li><a href="/blog/${r.slug}">${esc(r.title)}</a></li>`).join("\n")}</ul>
+<p><a href="/blog">كل مقالات مدونة فصيح</a> · <a href="/about">عن فصيح ونهجنا التحريري</a></p>`,
   });
 }
 
@@ -683,6 +821,8 @@ async function main() {
   await add("site.css", SITE_CSS);
   for (const p of legalPages()) await add(p.file, p.html);
   await add("languages.html", hubPage());
+  await add("blog.html", blogIndexPage());
+  for (const [i, a] of ARTICLES.entries()) await add(join("blog", `${a.slug}.html`), articlePage(a, i));
 
   const urls: { loc: string; freq: string; pri: string }[] = [
     { loc: `${BASE}/`, freq: "weekly", pri: "1.0" },
@@ -691,6 +831,8 @@ async function main() {
     { loc: `${BASE}/privacy`, freq: "monthly", pri: "0.4" },
     { loc: `${BASE}/terms`, freq: "monthly", pri: "0.4" },
     { loc: `${BASE}/contact`, freq: "monthly", pri: "0.5" },
+    { loc: `${BASE}/blog`, freq: "weekly", pri: "0.8" },
+    ...ARTICLES.map((a) => ({ loc: `${BASE}/blog/${a.slug}`, freq: "monthly", pri: "0.7" })),
   ];
   for (const [i, lang] of ALL_LANGUAGES.entries()) {
     await add(join("languages", `${lang.id}.html`), guidePage(lang, i));
@@ -724,6 +866,15 @@ async function main() {
         name: "فصيح",
         alternateName: "Faseeh",
         description: "منصّة عربية لتعلّم ٨٠ لغة من الحروف حتى C2 — ٢٤٠٨٠٠٠ درس تفاعلي.",
+        inLanguage: "ar",
+        publisher: { "@id": `${BASE}/#org` },
+      },
+      {
+        "@type": "Blog",
+        "@id": `${BASE}/blog#blog`,
+        url: `${BASE}/blog`,
+        name: "مدونة فصيح",
+        description: "مقالات تحريرية أصلية بالعربية عن تعلّم اللغات: التكرار المتباعد، المفردات، النطق، الاستماع، ومستويات CEFR.",
         inLanguage: "ar",
         publisher: { "@id": `${BASE}/#org` },
       },

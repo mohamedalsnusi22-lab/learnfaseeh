@@ -916,6 +916,7 @@ function HomeView(props: {
         </nav>
         <nav aria-label="صفحات الموقع المكتوبة" className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-bold">
           <a href="/languages" className="text-[var(--accent)] underline">أدلة اللغات الثمانين</a>
+          <a href="/blog" className="text-[var(--accent)] underline">مدونة فصيح</a>
           <a href="/about" className="text-[var(--accent)] underline">من نحن</a>
           <a href="/privacy" className="text-[var(--accent)] underline">سياسة الخصوصية</a>
           <a href="/terms" className="text-[var(--accent)] underline">الشروط والأحكام</a>
